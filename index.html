@@ -1229,6 +1229,8 @@ async function syncRosterFromSheet(){
 
 
 // ---------- Fiches joueurs (addon AegisExport → Apps Script → onglet « Fiches ») ----------
+// Application web « Fiches Aegis » (projet Apps Script rattaché au Google Sheet du roster)
+const FICHES_API_URL = 'https://script.google.com/macros/s/AKfycbwdancAJmlgj02di9IZP6_Fsn3fw5zE2Kti6hjyoi19Na9w2e7UP0pelgM4fYYzpX7R/exec';
 let FICHES = {};            // nom normalisé → fiche
 let fichesLoaded = false;
 const WOWHEAD = 'https://www.wowhead.com/forever/';
@@ -1244,7 +1246,7 @@ function ficheOf(name){
 
 async function loadFiches(){
   try{
-    const res = await fetchWithTimeout(`${API_URL}?action=chars`, 10000);
+    const res = await fetchWithTimeout(`${FICHES_API_URL}?action=chars`, 15000);
     const data = await res.json();
     if(!Array.isArray(data)) throw new Error(data && data.error || 'réponse inattendue');
     FICHES = {};
@@ -1288,7 +1290,7 @@ async function sendFiche(){
 
   btn.disabled = true; msg.textContent = 'Envoi…';
   try{
-    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'importChar', code: parsed.raw }) });
+    const res = await fetch(FICHES_API_URL, { method: 'POST', body: JSON.stringify({ action: 'importChar', code: parsed.raw }) });
     const out = await res.json();
     if(!out || !out.ok) throw new Error(out && out.error || 'réponse inattendue du serveur');
     msg.className = 'fi-msg ok';
