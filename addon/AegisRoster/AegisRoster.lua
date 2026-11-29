@@ -423,32 +423,47 @@ end
 -- Recettes : lues quand la fenêtre d'un métier est ouverte
 local function scanRecipes()
   local db = store()
-  local profName, recipes = nil, {}
+  local profName, recipes, api, total = nil, {}, "aucune", 0
 
+  -- API moderne (client actuel)
   if C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs then
-    local info = try(C_TradeSkillUI.GetBaseProfessionInfo) or try(C_TradeSkillUI.GetChildProfessionInfo)
-    profName = info and (info.professionName or info.parentProfessionName)
-    if (not profName or profName == "") and GetTradeSkillLine then profName = try(GetTradeSkillLine) end
     if try(C_TradeSkillUI.IsTradeSkillLinked) or try(C_TradeSkillUI.IsTradeSkillGuild) then return end
-    for _, id in ipairs(try(C_TradeSkillUI.GetAllRecipeIDs) or {}) do
+    api = "C_TradeSkillUI"
+    local info = try(C_TradeSkillUI.GetBaseProfessionInfo)
+    local child = try(C_TradeSkillUI.GetChildProfessionInfo)
+    profName = (info and (info.professionName or info.parentProfessionName)) or (child and (child.parentProfessionName or child.professionName))
+    if (not profName or profName == "") and GetTradeSkillLine then profName = try(GetTradeSkillLine) end
+    local ids = try(C_TradeSkillUI.GetAllRecipeIDs) or {}
+    total = #ids
+    for _, id in ipairs(ids) do
       local r = try(C_TradeSkillUI.GetRecipeInfo, id)
-      if r and r.learned then recipes[#recipes + 1] = { id, r.name } end
-    end
-  elseif GetNumTradeSkills then
-    profName = try(GetTradeSkillLine)
-    for i = 1, (try(GetNumTradeSkills) or 0) do
-      local name, kind = try(GetTradeSkillInfo, i)
-      if name and kind ~= "header" then
-        local link = try(GetTradeSkillItemLink, i)
-        local id = link and tonumber(link:match("item:(%d+)") or link:match("enchant:(%d+)"))
-        recipes[#recipes + 1] = { id or 0, name }
-      end
+      if r and r.learned and r.name then recipes[#recipes + 1] = { id, r.name } end
     end
   end
 
+  -- API Classic (repli si la moderne n'a rien donné)
+  if #recipes == 0 and GetNumTradeSkills then
+    local n = try(GetNumTradeSkills) or 0
+    if n > 0 then
+      api = "GetTradeSkillInfo"; total = n
+      profName = profName or try(GetTradeSkillLine)
+      for i = 1, n do
+        local name, kind = try(GetTradeSkillInfo, i)
+        if name and kind ~= "header" and kind ~= "subheader" then
+          local link = try(GetTradeSkillItemLink, i) or try(GetTradeSkillRecipeLink, i)
+          local id = link and tonumber(link:match("item:(%d+)") or link:match("enchant:(%d+)"))
+          recipes[#recipes + 1] = { id or 0, name }
+        end
+      end
+      if #recipes > 0 then db.recipeIdType = "item" end
+    end
+  end
+
+  db.lastScan = { at = time(), api = api, prof = profName or "?", total = total, learned = #recipes }
   if profName and profName ~= "" and #recipes > 0 then
     db.recipes[profName] = recipes
     db.recipesAt = time()
+    say(string.format("%d recettes de %s enregistrées pour ta fiche.", #recipes, profName))
   end
 end
 
@@ -489,7 +504,7 @@ local function buildPayload()
     talents = readTalents(),
     profs = readProfessions(),
     recipes = db.recipes,
-    rt = (C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs) and "spell" or "item",
+    rt = db.recipeIdType or ((C_TradeSkillUI and C_TradeSkillUI.GetAllRecipeIDs) and "spell" or "item"),
   }
 end
 
@@ -521,6 +536,13 @@ local function runFiche(debug)
     for prof, list in pairs(p.recipes or {}) do nRec = nRec + #list; say("  recettes " .. prof .. " : " .. #list) end
     say(string.format("fiche : %s niv %s %s · %d objets · %d arbres de talents · %d métiers · %d recettes",
       tostring(p.name), tostring(p.level), tostring(p.class), #p.gear, #p.talents.trees, #p.profs, nRec))
+    local ls = store().lastScan
+    if ls then
+      say(string.format("dernière fenêtre de métier lue : %s via %s (%d recettes dans la liste, %d apprises) le %s",
+        tostring(ls.prof), tostring(ls.api), ls.total or 0, ls.learned or 0, date("%d/%m à %Hh%M", ls.at)))
+    else
+      say("aucune fenêtre de métier lue pour l'instant : ouvre la fenêtre d'un métier (ex. Alchimie) puis refais /aegis fiche debug.")
+    end
     return
   end
   local ok, code = pcall(exportCode)
