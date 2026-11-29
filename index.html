@@ -471,6 +471,28 @@ footer{
   .fi-head{flex-wrap:wrap;}
   .fi-gear .slot{width:74px;}
 }
+
+/* ---- MÉTIERS : qui peut me le craft ---- */
+.mt-search input{width:100%; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:14px 16px; font-size:1rem;}
+.mt-search input:focus{outline:none; border-color:var(--gold);}
+.mt-overview{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px;}
+.mt-prof{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px 14px;}
+.mt-prof h4{font-family:'Cinzel', Georgia, serif; font-size:0.95rem; color:var(--gold-bright); display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+.mt-prof h4 span{font-family:'Inter'; font-size:0.75rem; color:var(--text-dim); font-weight:500; white-space:nowrap;}
+.mt-prof h4{gap:10px; flex-wrap:wrap;}
+.mt-who{display:flex; justify-content:space-between; gap:8px; font-size:0.85rem; padding:3px 0;}
+.mt-who button, .mt-crafter{background:none; border:none; padding:0; font:inherit; color:var(--cc, var(--text)); cursor:pointer; font-weight:600;}
+.mt-who button:hover, .mt-crafter:hover{text-decoration:underline;}
+.mt-who span{color:var(--text-dim);}
+.mt-list{display:flex; flex-direction:column; gap:6px;}
+.mt-item{display:flex; gap:12px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px 14px;}
+.mt-item-name a{color:var(--text); text-decoration:none; font-weight:500;}
+.mt-item-name a:hover{color:var(--gold-bright);}
+.mt-item-name small{display:block; color:var(--text-dim); font-size:0.75rem;}
+.mt-crafters{display:flex; gap:6px 12px; flex-wrap:wrap; font-size:0.85rem;}
+.mt-note{color:var(--text-dim); font-size:0.8rem; margin-top:22px;}
+.mt-note code{background:var(--void); border:1px solid var(--line); border-radius:4px; padding:1px 6px; color:var(--gold-bright);}
+.mt-more{color:var(--text-dim); font-size:0.82rem; text-align:center; padding:10px;}
 </style>
 </head>
 <body>
@@ -484,6 +506,7 @@ footer{
     <button id="nav-home" onclick="goTo('home')">Accueil</button>
     <button id="nav-actus" onclick="goTo('actus')">Actus</button>
     <button id="nav-roster" onclick="goTo('roster')">Roster</button>
+    <button id="nav-metiers" onclick="goTo('metiers')">Métiers</button>
     <button id="nav-polls" onclick="goTo('polls')"><span class="nav-long">Sondages WoW Forever</span><span class="nav-short">Sondages</span></button>
     <button id="nav-profil" onclick="goTo('profil')">Profil</button>
   </div>
@@ -572,6 +595,20 @@ footer{
     <div id="roster-grid"></div>
   </section>
 
+  <!-- MÉTIERS -->
+  <section id="view-metiers" class="view">
+    <div class="page-head">
+      <h2>Métiers</h2>
+      <p>Qui peut me le craft ? Cherche un objet, un enchantement ou une recette : tu vois qui dans la guilde l'a appris.</p>
+    </div>
+    <div class="mt-search">
+      <input type="search" id="mt-q" placeholder="Ex : Flacon, Enchantement, Lingot…" autocomplete="off" aria-label="Rechercher une recette" oninput="renderMetiersResults()">
+    </div>
+    <div class="cat-tabs" id="mt-profs" style="margin:14px 0 20px;"></div>
+    <div id="mt-results"></div>
+    <p class="mt-note">Les données viennent des fiches envoyées avec l'addon AegisExport (onglet Roster). Ta recette n'apparaît pas ? Ouvre la fenêtre du métier en jeu, puis renvoie ton code <code>/aegis</code>.</p>
+  </section>
+
   <!-- SONDAGES -->
   <section id="view-polls" class="view">
     <div class="page-head">
@@ -617,11 +654,13 @@ function goTo(view){
   document.getElementById('nav-home').classList.toggle('active', view==='home');
   document.getElementById('nav-actus').classList.toggle('active', view==='actus');
   document.getElementById('nav-roster').classList.toggle('active', view==='roster');
+  document.getElementById('nav-metiers').classList.toggle('active', view==='metiers');
   document.getElementById('nav-polls').classList.toggle('active', view==='polls');
   document.getElementById('nav-profil').classList.toggle('active', view==='profil');
   window.scrollTo({top:0, behavior:'smooth'});
   if(view==='actus') renderActus();
   if(view==='roster') renderRoster();
+  if(view==='metiers') renderMetiers();
   if(view==='polls') openPollsTab();
   if(view==='profil') renderProfil();
 }
@@ -981,6 +1020,7 @@ async function loadFiches(){
     data.forEach(f => { if(f && f.name) FICHES[norm(f.name)] = f; });
     fichesLoaded = true;
     if(document.getElementById('view-roster').classList.contains('active')) renderRoster();
+    if(document.getElementById('view-metiers').classList.contains('active')) renderMetiersResults();
   }catch(e){ console.warn('Fiches indisponibles :', e.message); }
 }
 
@@ -1125,6 +1165,100 @@ function closeFiche(){
   if(fiLastFocus) fiLastFocus.focus();
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('fi-overlay').classList.contains('open')) closeFiche(); });
+
+
+// ---------- Métiers : « Qui peut me le craft ? » ----------
+let mtProf = 'all';
+const MT_LIMIT = 80;
+
+// Index des recettes : nom normalisé → { name, prof, id, kind, crafters: [fiche…] }
+function recipeIndex(){
+  const idx = new Map();
+  Object.values(FICHES).forEach(f => {
+    const rec = f.recipes && !Array.isArray(f.recipes) ? f.recipes : {};
+    const kind = f.rt === 'item' ? 'item' : 'spell';
+    Object.keys(rec).forEach(prof => (rec[prof] || []).forEach(r => {
+      if(!r || !r[1]) return;
+      const key = norm(prof) + '|' + norm(r[1]);
+      let e = idx.get(key);
+      if(!e){ e = { name: r[1], n: norm(r[1]), prof, id: r[0], kind, crafters: [] }; idx.set(key, e); }
+      if(!e.crafters.includes(f)) e.crafters.push(f);
+    }));
+  });
+  return [...idx.values()];
+}
+
+function profList(){
+  const m = new Map();
+  Object.values(FICHES).forEach(f => (Array.isArray(f.profs) ? f.profs : []).forEach(p => {
+    if(!p || !p.n) return;
+    if(!m.has(p.n)) m.set(p.n, []);
+    m.get(p.n).push({ f, r: +p.r || 0, m: +p.m || 0 });
+  }));
+  return [...m.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'fr'));
+}
+
+function crafterBtn(f){
+  const ck = CLASS_FILE[f.class];
+  const col = ck ? CLASSES[ck].color : 'var(--text)';
+  return `<button type="button" class="mt-crafter" style="--cc:${col}" data-key="${escapeHtml(norm(f.name))}" onclick="openFiche(this.dataset.key)">${escapeHtml(f.name)}</button>`;
+}
+
+function switchMtProf(p){ mtProf = p; renderMetiersResults(); }
+
+function renderMetiers(){
+  if(!fichesLoaded){
+    document.getElementById('mt-results').innerHTML = `<div class="leaderboard-empty">Chargement des fiches…</div>`;
+    loadFiches().then(() => { if(document.getElementById('view-metiers').classList.contains('active')) renderMetiersResults(); });
+    return;
+  }
+  renderMetiersResults();
+}
+
+function renderMetiersResults(){
+  const out = document.getElementById('mt-results');
+  const profsEl = document.getElementById('mt-profs');
+  const all = recipeIndex();
+  const profs = profList();
+  const names = [...new Set(all.map(r => r.prof).concat(profs.map(p => p[0])))].sort((a, b) => a.localeCompare(b, 'fr'));
+  if(mtProf !== 'all' && !names.includes(mtProf)) mtProf = 'all';
+  profsEl.innerHTML = names.length ? [['all', 'Tous']].concat(names.map(n => [n, n])).map(([k, label]) =>
+    `<button class="${k === mtProf ? 'active' : ''}" data-p="${escapeHtml(k)}" onclick="switchMtProf(this.dataset.p)">${escapeHtml(label)}</button>`).join('') : '';
+
+  if(!Object.keys(FICHES).length){
+    out.innerHTML = `<div class="leaderboard-empty">Aucune fiche pour l'instant. Envoie la tienne depuis l'onglet Roster.</div>`;
+    return;
+  }
+
+  const q = norm(document.getElementById('mt-q').value);
+  if(!q){
+    // Vue d'ensemble : qui a quel métier, à quel niveau
+    const shown = profs.filter(([n]) => mtProf === 'all' || n === mtProf);
+    out.innerHTML = shown.length ? `<div class="mt-overview">${shown.map(([n, list]) => {
+      const nRec = all.filter(r => r.prof === n).length;
+      return `<div class="mt-prof"><h4>${escapeHtml(n)}<span>${list.length} joueur(s)${nRec ? ' · ' + nRec + ' recettes' : ''}</span></h4>
+        ${list.sort((a, b) => b.r - a.r).map(x => {
+          const ck = CLASS_FILE[x.f.class];
+          return `<div class="mt-who" style="--cc:${ck ? CLASSES[ck].color : 'var(--text)'}"><button type="button" data-key="${escapeHtml(norm(x.f.name))}" onclick="openFiche(this.dataset.key)">${escapeHtml(x.f.name)}</button><span>${x.r}${x.m ? ' / ' + x.m : ''}</span></div>`;
+        }).join('')}</div>`;
+    }).join('')}</div>` : `<div class="leaderboard-empty">Personne n'a encore envoyé ce métier.</div>`;
+    return;
+  }
+
+  const words = q.split(/\s+/).filter(Boolean);
+  const hits = all
+    .filter(r => (mtProf === 'all' || r.prof === mtProf) && words.every(w => r.n.includes(w)))
+    .sort((a, b) => (a.n.startsWith(q) ? 0 : 1) - (b.n.startsWith(q) ? 0 : 1) || a.name.localeCompare(b.name, 'fr'));
+  if(!hits.length){
+    out.innerHTML = `<div class="leaderboard-empty">Aucune recette ne correspond. Personne dans la guilde ne l'a encore déclarée.</div>`;
+    return;
+  }
+  out.innerHTML = `<div class="mt-list">${hits.slice(0, MT_LIMIT).map(r => {
+    const link = r.id ? `<a href="${WOWHEAD}${r.kind}=${encodeURIComponent(r.id)}" target="_blank" rel="noopener" data-wowhead="${r.kind}=${encodeURIComponent(r.id)}">${escapeHtml(r.name)}</a>` : `<a>${escapeHtml(r.name)}</a>`;
+    return `<div class="mt-item"><div class="mt-item-name">${link}<small>${escapeHtml(r.prof)}</small></div>
+      <div class="mt-crafters">${r.crafters.map(crafterBtn).join('')}</div></div>`;
+  }).join('')}</div>${hits.length > MT_LIMIT ? `<p class="mt-more">${hits.length - MT_LIMIT} autres résultats : précise ta recherche.</p>` : ''}`;
+}
 
 // ---------- Sondages WoW Forever ----------
 // Ajoute tes questions ici. Chaque sondage a un id unique (ne jamais le changer une fois publié,
