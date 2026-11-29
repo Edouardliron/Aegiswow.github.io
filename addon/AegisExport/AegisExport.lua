@@ -1,8 +1,9 @@
 -- AegisExport : génère un code à coller sur le site de la guilde Aegis.
 -- Commandes :
---   /aegis          ouvre la fenêtre avec ton code
---   /aegis debug    affiche ce que l'addon a réussi à lire (utile si une partie manque)
--- Les recettes sont enregistrées quand tu ouvres la fenêtre de chaque métier : ouvre-les une fois avant /aegis.
+--   /aegisfiche        ouvre la fenêtre avec ton code
+--   /aegisfiche debug    affiche ce que l'addon a réussi à lire (utile si une partie manque)
+-- Les recettes sont enregistrées quand tu ouvres la fenêtre de chaque métier : ouvre-les une fois avant /aegisfiche.
+-- (/aegis est déjà pris par l'addon AegisWoW de la guilde, qui exporte le roster pour le Google Sheet.)
 
 local ADDON = ...
 AegisExportDB = AegisExportDB or {}
@@ -300,7 +301,7 @@ end
 ev:SetScript("OnEvent", function(_, event)
   if event == "PLAYER_LOGIN" then
     store()
-    print("|cffc9a227Aegis|r : tape /aegis pour obtenir le code de ta fiche. Ouvre d'abord chaque fenêtre de métier pour y inclure tes recettes.")
+    print("|cffc9a227Aegis|r : tape /aegisfiche pour obtenir le code de ta fiche du site. Ouvre d'abord chaque fenêtre de métier pour y inclure tes recettes.")
   elseif event == "CRAFT_SHOW" or event == "CRAFT_UPDATE" then
     pcall(scanCrafts)
   else
@@ -308,7 +309,8 @@ ev:SetScript("OnEvent", function(_, event)
   end
 end)
 
-SLASH_AEGISEXPORT1 = "/aegis"
+SLASH_AEGISEXPORT1 = "/aegisfiche"
+SLASH_AEGISEXPORT2 = "/aegisexport"
 SlashCmdList.AEGISEXPORT = function(msg)
   msg = (msg or ""):lower()
   if InCombatLockdown and InCombatLockdown() then
