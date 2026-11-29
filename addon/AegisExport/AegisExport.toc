@@ -1,8 +1,8 @@
-## Interface: 120000, 120001, 120005, 120007
+## Interface: 16001
 ## Title: |cffc9a227Aegis|r Export
 ## Notes: Exporte ta fiche (stuff, talents, métiers, recettes) pour le site de la guilde Aegis. Commande : /aegisfiche
 ## Author: Guilde Aegis
-## Version: 1.1.0
+## Version: 1.1.1
 ## SavedVariables: AegisExportDB
 
 AegisExport.lua
