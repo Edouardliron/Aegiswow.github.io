@@ -515,6 +515,132 @@ end
 ---------------------------------------------------------------------------
 -- Fenêtre de copie
 
+
+-- ───────── Partage des fiches dans la guilde (canal addon invisible) ─────────
+-- Chaque joueur qui a l'addon envoie sa fiche aux membres connectés qui l'ont aussi
+-- (à la connexion, et quand il ouvre un métier). Un officier récupère ainsi les fiches de tous
+-- et les exporte d'un coup avec /aegis fiches, pour les coller sur le site.
+local SHARE_PREFIX = "AEGISF"
+local CHUNK = 200
+local SEND_GAP = 1.2            -- secondes entre deux messages (anti-limitation du jeu)
+local AUTO_MIN_GAP = 6 * 3600   -- au plus un envoi automatique toutes les 6 h si rien n'a changé
+
+if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then pcall(C_ChatInfo.RegisterAddonMessagePrefix, SHARE_PREFIX)
+elseif RegisterAddonMessagePrefix then pcall(RegisterAddonMessagePrefix, SHARE_PREFIX) end
+
+local function sendAddon(msg, channel, target)
+  if C_ChatInfo and C_ChatInfo.SendAddonMessage then return pcall(C_ChatInfo.SendAddonMessage, SHARE_PREFIX, msg, channel, target) end
+  if SendAddonMessage then return pcall(SendAddonMessage, SHARE_PREFIX, msg, channel, target) end
+end
+
+local function sharedDB()
+  AegisRosterDB = AegisRosterDB or {}
+  AegisRosterDB.guildFiches = AegisRosterDB.guildFiches or {}
+  return AegisRosterDB.guildFiches
+end
+
+local queue, sending = {}, false
+local function pump()
+  if #queue == 0 then sending = false; return end
+  sending = true
+  local m = table.remove(queue, 1)
+  if not (InCombatLockdown and InCombatLockdown()) then sendAddon(m.msg, m.channel, m.target)
+  else table.insert(queue, 1, m) end
+  C_Timer.After(SEND_GAP, pump)
+end
+
+local function queueCode(code, channel, target)
+  local n = math.ceil(#code / CHUNK)
+  local id = tostring(math.random(1000, 9999))
+  for i = 1, n do
+    queue[#queue + 1] = { msg = "D|" .. id .. "|" .. i .. "|" .. n .. "|" .. code:sub((i - 1) * CHUNK + 1, i * CHUNK), channel = channel, target = target }
+  end
+  if not sending then pump() end
+end
+
+local lastShared = { at = 0, len = 0, rec = 0 }
+local function recipeCount()
+  local n = 0
+  for _, l in pairs(store().recipes or {}) do n = n + #l end
+  return n
+end
+
+local function shareMine(force, channel, target)
+  if not IsInGuild() then return end
+  local ok, code = pcall(exportCode)
+  if not ok or not code then return end
+  local rec = recipeCount()
+  local changed = rec ~= lastShared.rec or math.abs(#code - lastShared.len) > 40
+  if not force and not changed and time() - lastShared.at < AUTO_MIN_GAP then return end
+  lastShared = { at = time(), len = #code, rec = rec }
+  queueCode(code, channel or "GUILD", target)
+end
+
+local shareTimer = false
+local function scheduleShare()
+  if shareTimer then return end
+  shareTimer = true
+  C_Timer.After(15, function() shareTimer = false; shareMine(false) end)
+end
+
+-- Réception : on recolle les morceaux puis on garde la dernière fiche de chaque joueur
+local partial = {}
+local shareEv = CreateFrame("Frame")
+shareEv:RegisterEvent("CHAT_MSG_ADDON")
+shareEv:RegisterEvent("PLAYER_ENTERING_WORLD")
+shareEv:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
+  if event == "PLAYER_ENTERING_WORLD" then
+    C_Timer.After(30, function() shareMine(false) end)
+    return
+  end
+  if prefix ~= SHARE_PREFIX or type(text) ~= "string" or isSecret(text) or isSecret(sender) then return end
+  local who = shortName(sender)
+  if not who or who == shortName(UnitName("player")) then return end
+  if text == "R" then
+    -- un officier demande les fiches : on répond après un délai aléatoire pour étaler les envois
+    C_Timer.After(math.random(1, 20), function() shareMine(true, "WHISPER", sender) end)
+    return
+  end
+  local id, i, n, chunk = text:match("^D|(%d+)|(%d+)|(%d+)|(.*)$")
+  if not id then return end
+  i, n = tonumber(i), tonumber(n)
+  local key = who .. ":" .. id
+  local p = partial[key] or { n = n, got = 0, parts = {}, at = time() }
+  partial[key] = p
+  if not p.parts[i] then p.parts[i] = chunk; p.got = p.got + 1 end
+  if p.got >= p.n then
+    local code = table.concat(p.parts)
+    partial[key] = nil
+    if code:sub(1, 7) == "AEGIS1:" then sharedDB()[who] = { code = code, at = time() } end
+  end
+end)
+
+local function runFiches(debug)
+  local db = sharedDB()
+  local names = {}
+  for name in pairs(db) do names[#names + 1] = name end
+  table.sort(names)
+  if debug then
+    say(#names .. " fiche(s) reçue(s) de la guilde :")
+    for _, n in ipairs(names) do say("  " .. n .. " · " .. date("%d/%m %Hh%M", db[n].at) .. " · " .. #db[n].code .. " caractères") end
+    return
+  end
+  if InCombatLockdown() then say("impossible en combat."); return end
+  local codes = {}
+  local ok, mine = pcall(exportCode)
+  if ok and mine then codes[1] = mine end
+  for _, n in ipairs(names) do codes[#codes + 1] = db[n].code end
+  showExport(table.concat(codes, "\n"),
+    string.format("%d fiche(s) : la tienne + %d reçue(s) des joueurs de la guilde qui ont l'addon.", #codes, #names),
+    "Ctrl+C, puis colle sur le site : onglet Roster → Envoyer ma fiche (toutes les fiches sont importées d'un coup).")
+end
+
+local function requestFiches()
+  if not IsInGuild() then say("tu n'es pas en guilde."); return end
+  sendAddon("R", "GUILD")
+  say("demande envoyée aux membres connectés qui ont l'addon. Les fiches arrivent dans la minute : tape ensuite /aegis fiches.")
+end
+
 local ficheEv = CreateFrame("Frame")
 for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_DATA_SOURCE_CHANGED", "CRAFT_SHOW", "CRAFT_UPDATE" }) do
   pcall(ficheEv.RegisterEvent, ficheEv, e)
@@ -523,7 +649,7 @@ ficheEv:SetScript("OnEvent", function(_, event)
   if event == "CRAFT_SHOW" or event == "CRAFT_UPDATE" then
     pcall(scanCrafts)
   else
-    C_Timer.After(0.5, function() pcall(scanRecipes) end)
+    C_Timer.After(0.5, function() pcall(scanRecipes); scheduleShare() end)
   end
 end)
 
@@ -555,13 +681,16 @@ SLASH_AEGISROSTER1 = "/aegis"
 SlashCmdList.AEGISROSTER = function(msg)
   msg = strlower(strtrim(msg or ""))
   if msg == "help" or msg == "?" or msg == "aide" then
-    say("/aegis = ton groupe ou raid  |  /aegis guilde = toute la guilde  |  /aegis guilde on = connectés  |  /aegis fiche = ta fiche pour le site  |  /aegis debug = diagnostic")
+    say("/aegis = ton groupe ou raid  |  /aegis guilde = toute la guilde  |  /aegis guilde on = connectés  |  /aegis fiche = ta fiche pour le site  |  /aegis fiches maj puis /aegis fiches = les fiches de toute la guilde  |  /aegis debug = diagnostic")
     return
   end
   if msg == "guilde" or msg == "guild" or msg == "guilde all" or msg == "guild all" then return runGuild(false) end
   if msg == "guilde on" or msg == "guild on" then return runGuild(true) end
   if msg == "fiche" or msg == "site" then return runFiche(false) end
   if msg == "fiche debug" or msg == "site debug" then return runFiche(true) end
+  if msg == "fiches" or msg == "fiches guilde" then return runFiches(false) end
+  if msg == "fiches debug" then return runFiches(true) end
+  if msg == "fiches maj" or msg == "fiches demander" then return requestFiches() end
 
   if msg == "debug" then
     local okId, clubId = pcall(C_Club and C_Club.GetGuildClubId or function() end)

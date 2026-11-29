@@ -2,6 +2,6 @@
 ## Title: |cffd9b45aAegis|r Roster
 ## Notes: Exporte ta guilde (niveaux, rangs) ou ton raid vers le Google Sheet Aegis (/aegis), et ta fiche perso pour le site (/aegis fiche).
 ## Author: Aegis
-## Version: 1.4.1
+## Version: 1.5.0
 ## SavedVariables: AegisRosterDB
 AegisRoster.lua
