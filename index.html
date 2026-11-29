@@ -390,7 +390,6 @@ footer{
 }
 .cat-tabs button:hover{border-color:var(--gold); color:var(--text);}
 .cat-tabs button.active{background:var(--gold); border-color:var(--gold); color:#1a1408;}
-@media (max-width:760px){
 @media (max-width:640px){
   .pillars{grid-template-columns:1fr;}
   nav{padding:14px 16px;}
@@ -403,6 +402,74 @@ footer{
   .brand svg{width:22px; height:22px;}
   .navlinks{gap:2px;}
   .navlinks button{padding:7px 8px; font-size:0.78rem;}
+}
+
+/* ---- FICHES JOUEURS (addon AegisExport) ---- */
+.fi-import{background:var(--panel); border:1px solid var(--line); border-radius:6px; margin:18px 0 0;}
+.fi-import summary{cursor:pointer; padding:14px 16px; font-family:'Cinzel', Georgia, serif; color:var(--gold-bright); list-style:none; display:flex; align-items:center; gap:10px;}
+.fi-import summary::-webkit-details-marker{display:none;}
+.fi-import summary::after{content:'▾'; margin-left:auto; color:var(--text-dim); transition:transform .2s;}
+.fi-import[open] summary::after{transform:rotate(180deg);}
+.fi-import-body{padding:0 16px 16px; color:var(--text-dim); font-size:0.88rem;}
+.fi-import-body ol{margin:0 0 12px 18px;}
+.fi-import-body li{margin:4px 0;}
+.fi-import-body code{background:var(--void); border:1px solid var(--line); border-radius:4px; padding:1px 6px; color:var(--gold-bright); font-size:0.84rem;}
+.fi-import-body a{color:var(--gold-bright);}
+.fi-import textarea{
+  width:100%; min-height:84px; resize:vertical; background:var(--void); color:var(--text);
+  border:1px solid var(--line); border-radius:5px; padding:10px; font:0.78rem/1.4 ui-monospace, Menlo, Consolas, monospace; word-break:break-all;
+}
+.fi-import textarea:focus{outline:none; border-color:var(--gold);}
+.fi-row{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap;}
+.fi-msg{font-size:0.85rem;}
+.fi-msg.ok{color:#91c875;} .fi-msg.err{color:#e07a7a;}
+.r-card.has-fiche{cursor:pointer; transition:border-color .15s, transform .15s;}
+.r-card.has-fiche:hover, .r-card.has-fiche:focus-visible{border-color:var(--cc); transform:translateY(-1px); outline:none;}
+.tag.fiche{border-color:var(--gold); color:var(--gold-bright);}
+
+.fi-overlay{position:fixed; inset:0; z-index:100; background:rgba(5,7,10,0.78); backdrop-filter:blur(3px); display:none; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto;}
+.fi-overlay.open{display:flex;}
+.fi-modal{width:100%; max-width:860px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--cc); border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,0.6);}
+.fi-head{display:flex; gap:14px; align-items:center; padding:18px 20px; border-bottom:1px solid var(--line);}
+.fi-head .wowicon{width:56px; height:56px;}
+.fi-head h3{font-size:1.4rem; color:var(--cc); line-height:1.15;}
+.fi-head p{color:var(--text-dim); font-size:0.85rem;}
+.fi-ilvl{margin-left:auto; text-align:center; padding-left:10px;}
+.fi-ilvl b{display:block; font-family:'Cinzel', Georgia, serif; font-size:1.6rem; color:var(--gold-bright); line-height:1;}
+.fi-ilvl span{font-size:0.72rem; color:var(--text-dim);}
+.fi-close{background:none; border:1px solid var(--line); color:var(--text-dim); border-radius:50%; width:32px; height:32px; font-size:1.1rem; cursor:pointer; flex-shrink:0;}
+.fi-close:hover{color:var(--text); border-color:var(--gold);}
+.fi-body{display:grid; grid-template-columns:1.25fr 1fr; gap:20px; padding:20px;}
+.fi-sec h4{font-family:'Cinzel', Georgia, serif; font-size:0.95rem; color:var(--gold-bright); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--line);}
+.fi-sec + .fi-sec{margin-top:20px;}
+.fi-gear{list-style:none;}
+.fi-gear li{display:flex; gap:10px; align-items:baseline; padding:4px 0; border-bottom:1px dashed rgba(42,52,65,0.6); font-size:0.86rem;}
+.fi-gear .slot{width:92px; flex-shrink:0; color:var(--text-dim); font-size:0.76rem;}
+.fi-gear a{text-decoration:none; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.fi-gear a:hover{text-decoration:underline;}
+.fi-gear .ench{margin-left:auto; flex-shrink:0; font-size:0.7rem; color:#91c875;}
+.fi-gear .lvl{flex-shrink:0; font-size:0.72rem; color:var(--text-dim);}
+.fi-bar{margin:8px 0;}
+.fi-bar-top{display:flex; justify-content:space-between; font-size:0.85rem;}
+.fi-bar-top span{color:var(--text-dim);}
+.fi-bar-track{height:6px; background:var(--bar-bg); border-radius:3px; margin-top:4px; overflow:hidden;}
+.fi-bar-fill{height:100%; background:var(--cc, var(--gold)); border-radius:3px;}
+.fi-recipes{margin-top:6px;}
+.fi-recipes details{border:1px solid var(--line); border-radius:5px; margin-top:8px;}
+.fi-recipes summary{cursor:pointer; padding:8px 10px; font-size:0.85rem; color:var(--text);}
+.fi-recipes summary span{color:var(--text-dim);}
+.fi-recipes input{width:calc(100% - 20px); margin:0 10px 8px; background:var(--void); color:var(--text); border:1px solid var(--line); border-radius:4px; padding:6px 8px; font-size:0.82rem;}
+.fi-recipes ul{list-style:none; max-height:220px; overflow-y:auto; padding:0 10px 8px; font-size:0.8rem;}
+.fi-recipes li{padding:2px 0;}
+.fi-recipes li a{color:var(--text); text-decoration:none;}
+.fi-recipes li a:hover{color:var(--gold-bright);}
+.fi-empty{color:var(--text-dim); font-size:0.84rem;}
+.fi-code{font-size:0.72rem; color:var(--text-dim); word-break:break-all; margin-top:8px;}
+@media (max-width:720px){
+  .fi-body{grid-template-columns:1fr;}
+  .fi-overlay{padding:12px 8px;}
+  .fi-head{flex-wrap:wrap;}
+  .fi-gear .slot{width:74px;}
 }
 </style>
 </head>
@@ -484,6 +551,22 @@ footer{
     <div class="r-stats" id="r-stats"></div>
     <div class="r-classbar" id="r-classbar"></div>
 
+    <details class="fi-import" id="fi-import">
+      <summary>📜 Ajouter ou mettre à jour ma fiche</summary>
+      <div class="fi-import-body">
+        <ol>
+          <li>Télécharge l'addon <a href="addon/AegisExport.zip" download>AegisExport</a> et décompresse-le dans le dossier <code>Interface\AddOns</code> de WoW Forever (dans le dossier d'installation de World of Warcraft).</li>
+          <li>En jeu, ouvre une fois la fenêtre de chacun de tes métiers pour que l'addon lise tes recettes.</li>
+          <li>Tape <code>/aegis</code>, copie le code avec Ctrl+C et colle-le ci-dessous.</li>
+        </ol>
+        <textarea id="fi-code" placeholder="AEGIS1:…" spellcheck="false" aria-label="Code de l'addon AegisExport"></textarea>
+        <div class="fi-row">
+          <button type="button" class="vote-btn" id="fi-send" onclick="sendFiche()">Envoyer ma fiche</button>
+          <span class="fi-msg" id="fi-msg" role="status"></span>
+        </div>
+      </div>
+    </details>
+
     <h3 class="r-title">Tous les joueurs</h3>
     <div class="cat-tabs" id="roster-filters" style="margin:0 0 4px;"></div>
     <div id="roster-grid"></div>
@@ -517,6 +600,10 @@ footer{
   </section>
 
 </main>
+
+<div class="fi-overlay" id="fi-overlay" onclick="if(event.target===this)closeFiche()">
+  <div class="fi-modal" id="fi-modal" role="dialog" aria-modal="true" aria-labelledby="fi-title"></div>
+</div>
 
 <footer>Guilde Aegis — World of Warcraft : WoW Forever</footer>
 
@@ -800,9 +887,10 @@ const ROSTER_FILTERS = [
 ];
 
 function filterPlayers(f){
+  const all = rosterWithFiches();
   switch(f){
-    case 'tank': case 'heal': case 'melee': case 'ranged': return ROSTER.filter(p => p.rk === f);
-    default: return ROSTER;
+    case 'tank': case 'heal': case 'melee': case 'ranged': return all.filter(p => p.rk === f);
+    default: return all;
   }
 }
 
@@ -810,12 +898,16 @@ function switchRosterFilter(f){ rosterFilter = f; renderRosterGrid(); }
 
 function playerCard(p){
   const c = CLASSES[p.ck];
+  const f = ficheOf(p.name);
+  const click = f ? ` has-fiche" tabindex="0" role="button" aria-label="Voir la fiche de ${escapeHtml(p.name)}" data-key="${escapeHtml(norm(p.name))}" onclick="openFiche(this.dataset.key)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}` : '';
+  const tags = f ? `<div class="r-tags"><span class="tag fiche">Fiche</span>${f.level ? `<span class="tag">Niv. ${escapeHtml(f.level)}</span>` : ''}${f.ilvl ? `<span class="tag">iLvl ${escapeHtml(f.ilvl)}</span>` : ''}</div>` : '';
   return `
-    <div class="r-card" style="${ccStyle(p)}">
+    <div class="r-card${click}" style="${ccStyle(p)}">
       ${iconImg(p, 'wowicon')}
       <div class="r-card-main">
         <div class="r-card-name">${escapeHtml(p.name)}</div>
         <div class="r-card-class">${escapeHtml(c ? c.label + ' · ' + p.specLabel : p.specLabel)}</div>
+        ${tags}
       </div>
     </div>`;
 }
@@ -867,6 +959,172 @@ async function syncRosterFromSheet(){
   }
   console.warn('Copie intégrée du Sheet utilisée.');
 }
+
+
+// ---------- Fiches joueurs (addon AegisExport → Apps Script → onglet « Fiches ») ----------
+let FICHES = {};            // nom normalisé → fiche
+let fichesLoaded = false;
+const WOWHEAD = 'https://www.wowhead.com/forever/';
+const CLASS_FILE = { DRUID:'druide', PALADIN:'paladin', WARRIOR:'guerrier', HUNTER:'chasseur', ROGUE:'voleur', PRIEST:'pretre', SHAMAN:'chaman', MAGE:'mage', WARLOCK:'demoniste' };
+const SLOT_LABELS = { 1:'Tête', 2:'Cou', 3:'Épaules', 15:'Dos', 5:'Torse', 4:'Chemise', 19:'Tabard', 9:'Poignets', 10:'Mains', 6:'Taille', 7:'Jambes', 8:'Pieds', 11:'Doigt', 12:'Doigt', 13:'Bijou', 14:'Bijou', 16:'Main droite', 17:'Main gauche', 18:'À distance' };
+const QUALITY = ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000', '#e6cc80', '#00ccff'];
+const RACES = { Human:'Humain', Dwarf:'Nain', NightElf:'Elfe de la nuit', Gnome:'Gnome', Orc:'Orc', Scourge:'Mort-vivant', Undead:'Mort-vivant', Tauren:'Tauren', Troll:'Troll' };
+
+function ficheOf(name){ return FICHES[norm(name)] || null; }
+
+async function loadFiches(){
+  try{
+    const res = await fetchWithTimeout(`${API_URL}?action=chars`, 10000);
+    const data = await res.json();
+    if(!Array.isArray(data)) throw new Error(data && data.error || 'réponse inattendue');
+    FICHES = {};
+    data.forEach(f => { if(f && f.name) FICHES[norm(f.name)] = f; });
+    fichesLoaded = true;
+    if(document.getElementById('view-roster').classList.contains('active')) renderRoster();
+  }catch(e){ console.warn('Fiches indisponibles :', e.message); }
+}
+
+// Joueurs qui ont envoyé une fiche mais ne sont pas (encore) dans le Sheet du roster
+function rosterWithFiches(){
+  const extra = Object.values(FICHES)
+    .filter(f => !ROSTER.some(p => norm(p.name) === norm(f.name)))
+    .map(f => {
+      const ck = CLASS_FILE[f.class] || null;
+      const rk = ['mage', 'demoniste', 'chasseur'].includes(ck) ? 'ranged' : 'melee';
+      return { name: f.name, ck, rk, specLabel: (f.talents && f.talents.spec) || 'Fiche importée' };
+    });
+  return ROSTER.concat(extra);
+}
+
+function decodeAegisCode(code){
+  const raw = code.trim().replace(/\s+/g, '');
+  if(!raw.startsWith('AEGIS1:')) throw new Error("ce n'est pas un code AegisExport (il commence par AEGIS1:).");
+  const bin = atob(raw.slice(7));
+  const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  if(!data.name || !data.class) throw new Error('code incomplet.');
+  return { raw, data };
+}
+
+async function sendFiche(){
+  const msg = document.getElementById('fi-msg');
+  const btn = document.getElementById('fi-send');
+  const box = document.getElementById('fi-code');
+  msg.className = 'fi-msg'; msg.textContent = '';
+  let parsed;
+  try{ parsed = decodeAegisCode(box.value); }
+  catch(e){ msg.className = 'fi-msg err'; msg.textContent = '✖ Code illisible : ' + e.message; return; }
+
+  btn.disabled = true; msg.textContent = 'Envoi…';
+  try{
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'importChar', code: parsed.raw }) });
+    const out = await res.json();
+    if(!out || !out.ok) throw new Error(out && out.error || 'réponse inattendue du serveur');
+    msg.className = 'fi-msg ok';
+    msg.textContent = `✔ ${out.name} : ${out.gear} objets, ${out.profs} métier(s), ${out.recipes} recette(s) enregistrés.`;
+    box.value = '';
+    await loadFiches();
+  }catch(e){
+    msg.className = 'fi-msg err';
+    msg.textContent = '✖ Envoi impossible : ' + e.message;
+  }finally{ btn.disabled = false; }
+}
+
+function fiBar(label, value, max, color){
+  const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(value / max * 100))) : 0;
+  return `<div class="fi-bar"><div class="fi-bar-top"><b>${escapeHtml(label)}</b><span>${escapeHtml(value)}${max ? ' / ' + escapeHtml(max) : ''}</span></div>
+    <div class="fi-bar-track"><div class="fi-bar-fill" style="width:${pct}%${color ? ';background:' + color : ''}"></div></div></div>`;
+}
+
+function fiGear(f){
+  const gear = Array.isArray(f.gear) ? f.gear : [];
+  if(!gear.length) return `<p class="fi-empty">Aucun équipement lu.</p>`;
+  return `<ul class="fi-gear">${gear.map(g => {
+    const col = QUALITY[g.q] || 'var(--text)';
+    const name = escapeHtml(g.n || ('Objet ' + g.id));
+    const link = g.id ? `<a href="${WOWHEAD}item=${encodeURIComponent(g.id)}" target="_blank" rel="noopener" style="color:${col}" data-wowhead="item=${encodeURIComponent(g.id)}${g.e ? '&ench=' + encodeURIComponent(g.e) : ''}">${name}</a>` : `<span style="color:${col}">${name}</span>`;
+    return `<li><span class="slot">${SLOT_LABELS[g.s] || ''}</span>${link}${g.l ? `<span class="lvl">${escapeHtml(g.l)}</span>` : ''}${g.e ? '<span class="ench" title="Enchanté">✦ ench.</span>' : ''}</li>`;
+  }).join('')}</ul>`;
+}
+
+function fiTalents(f){
+  const t = f.talents || {};
+  const trees = Array.isArray(t.trees) ? t.trees : [];
+  let html = '';
+  if(t.spec) html += `<p class="fi-empty" style="color:var(--text)">Spécialisation : <b>${escapeHtml(t.spec)}</b></p>`;
+  if(trees.length){
+    const total = trees.reduce((n, x) => n + (+x.p || 0), 0);
+    html += `<p class="fi-empty">${trees.map(x => +x.p || 0).join(' / ')}</p>` + trees.map(x => fiBar(x.n || '?', +x.p || 0, Math.max(total, 1))).join('');
+  }
+  if(t.code) html += `<p class="fi-code">Code d'import : ${escapeHtml(t.code)}</p>`;
+  return html || `<p class="fi-empty">Talents non lus.</p>`;
+}
+
+function fiProfessions(f){
+  const profs = Array.isArray(f.profs) ? f.profs : [];
+  const rec = f.recipes && !Array.isArray(f.recipes) ? f.recipes : {};
+  const kind = f.rt === 'item' ? 'item' : 'spell';
+  let html = profs.length ? profs.map(p => fiBar(p.n, +p.r || 0, +p.m || 0, 'var(--gold)')).join('') : `<p class="fi-empty">Aucun métier lu.</p>`;
+  const names = Object.keys(rec).filter(k => Array.isArray(rec[k]) && rec[k].length);
+  if(names.length){
+    html += `<div class="fi-recipes">${names.map(prof => {
+      const list = rec[prof].slice().sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'fr'));
+      return `<details><summary>${escapeHtml(prof)} <span>· ${list.length} recette(s)</span></summary>
+        <input type="search" placeholder="Filtrer…" aria-label="Filtrer les recettes de ${escapeHtml(prof)}" oninput="filterRecipes(this)">
+        <ul>${list.map(r => `<li data-n="${escapeHtml(norm(r[1]))}">${r[0] ? `<a href="${WOWHEAD}${kind}=${encodeURIComponent(r[0])}" target="_blank" rel="noopener" data-wowhead="${kind}=${encodeURIComponent(r[0])}">${escapeHtml(r[1])}</a>` : escapeHtml(r[1])}</li>`).join('')}</ul>
+      </details>`;
+    }).join('')}</div>`;
+  } else if(profs.length){
+    html += `<p class="fi-empty" style="margin-top:8px">Recettes non envoyées : ouvre la fenêtre de tes métiers en jeu avant <code>/aegis</code>.</p>`;
+  }
+  return html;
+}
+
+function filterRecipes(input){
+  const q = norm(input.value);
+  input.nextElementSibling.querySelectorAll('li').forEach(li => { li.hidden = q && !li.dataset.n.includes(q); });
+}
+
+let fiLastFocus = null;
+function openFiche(key){
+  const f = FICHES[key];
+  if(!f) return;
+  const p = rosterWithFiches().find(x => norm(x.name) === key) || {};
+  const ck = p.ck || CLASS_FILE[f.class] || null;
+  const c = CLASSES[ck];
+  const pp = { ck, name: f.name };
+  const modal = document.getElementById('fi-modal');
+  modal.style.cssText = ck ? `--cc:${c.color}` : '--cc:#8f9aa8';
+  const upd = f.updated ? new Date(f.updated) : (f.ts ? new Date(f.ts * 1000) : null);
+  const sub = [f.level ? 'Niveau ' + f.level : '', RACES[f.race] || f.race || '', c ? c.label : f.class, f.guild ? '‹' + f.guild + '›' : ''].filter(Boolean).join(' · ');
+  modal.innerHTML = `
+    <div class="fi-head">
+      ${iconImg(pp, 'wowicon')}
+      <div><h3 id="fi-title">${escapeHtml(f.name)}</h3><p>${escapeHtml(sub)}</p>
+        ${upd && !isNaN(upd) ? `<p>Mis à jour le ${upd.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}</div>
+      ${f.ilvl ? `<div class="fi-ilvl"><b>${escapeHtml(f.ilvl)}</b><span>niveau d'objet</span></div>` : ''}
+      <button type="button" class="fi-close" onclick="closeFiche()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="fi-body">
+      <div class="fi-sec"><h4>Équipement</h4>${fiGear(f)}</div>
+      <div>
+        <div class="fi-sec"><h4>Talents</h4>${fiTalents(f)}</div>
+        <div class="fi-sec"><h4>Métiers</h4>${fiProfessions(f)}</div>
+      </div>
+    </div>`;
+  fiLastFocus = document.activeElement;
+  document.getElementById('fi-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  modal.querySelector('.fi-close').focus();
+  if(window.$WowheadPower && $WowheadPower.refreshLinks) try{ $WowheadPower.refreshLinks(); }catch(e){}
+}
+
+function closeFiche(){
+  document.getElementById('fi-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  if(fiLastFocus) fiLastFocus.focus();
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('fi-overlay').classList.contains('open')) closeFiche(); });
 
 // ---------- Sondages WoW Forever ----------
 // Ajoute tes questions ici. Chaque sondage a un id unique (ne jamais le changer une fois publié,
@@ -1787,7 +2045,10 @@ async function renderProfil(){
 goTo('home');
 initCountdown();
 syncRosterFromSheet();
+loadFiches();
 </script>
+<script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
+<script src="https://wow.zamimg.com/js/tooltips.js" async></script>
 
 </body>
 </html>
