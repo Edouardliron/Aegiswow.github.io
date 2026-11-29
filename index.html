@@ -711,7 +711,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
         <ol>
           <li>Télécharge l'addon <a href="addon/AegisExport.zip" download>AegisExport</a> et décompresse-le dans le dossier <code>Interface\AddOns</code> de WoW Forever (dans le dossier d'installation de World of Warcraft).</li>
           <li>En jeu, ouvre une fois la fenêtre de chacun de tes métiers pour que l'addon lise tes recettes.</li>
-          <li>Tape <code>/aegis</code>, copie le code avec Ctrl+C et colle-le ci-dessous.</li>
+          <li>Tape <code>/aegisfiche</code>, copie le code avec Ctrl+C et colle-le ci-dessous.</li>
         </ol>
         <textarea id="fi-code" placeholder="AEGIS1:…" spellcheck="false" aria-label="Code de l'addon AegisExport"></textarea>
         <div class="fi-row">
@@ -746,7 +746,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
     </div>
     <div class="cat-tabs" id="mt-profs" style="margin:14px 0 20px;"></div>
     <div id="mt-results"></div>
-    <p class="mt-note">Les données viennent des fiches envoyées avec l'addon AegisExport (onglet Roster). Ta recette n'apparaît pas ? Ouvre la fenêtre du métier en jeu, puis renvoie ton code <code>/aegis</code>.</p>
+    <p class="mt-note">Les données viennent des fiches envoyées avec l'addon AegisExport (onglet Roster). Ta recette n'apparaît pas ? Ouvre la fenêtre du métier en jeu, puis renvoie ton code <code>/aegisfiche</code>.</p>
   </section>
 
   <!-- OUTILS -->
@@ -1271,6 +1271,7 @@ function rosterWithFiches(){
 
 function decodeAegisCode(code){
   const raw = code.trim().replace(/\s+/g, '');
+  if(raw.startsWith('AEGIS1|')) throw new Error("ce code vient de l'addon AegisWoW (/aegis, export du roster ou du groupe) : il se colle dans l'onglet Import du Google Sheet. Pour ta fiche, tape /aegisfiche avec l'addon AegisExport.");
   if(!raw.startsWith('AEGIS1:')) throw new Error("ce n'est pas un code AegisExport (il commence par AEGIS1:).");
   const bin = atob(raw.slice(7));
   const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
@@ -1348,7 +1349,7 @@ function fiProfessions(f){
       </details>`;
     }).join('')}</div>`;
   } else if(profs.length){
-    html += `<p class="fi-empty" style="margin-top:8px">Recettes non envoyées : ouvre la fenêtre de tes métiers en jeu avant <code>/aegis</code>.</p>`;
+    html += `<p class="fi-empty" style="margin-top:8px">Recettes non envoyées : ouvre la fenêtre de tes métiers en jeu avant <code>/aegisfiche</code>.</p>`;
   }
   return html;
 }
