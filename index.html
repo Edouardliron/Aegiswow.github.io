@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Guilde Aegis</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Marcellus&family=Inter:wght@400;500;600&display=swap');
 
 :root{
   --void:#0c1015;
@@ -496,14 +496,23 @@ footer{
 .mt-more{color:var(--text-dim); font-size:0.82rem; text-align:center; padding:10px;}
 
 /* ---- OUTILS ---- */
-.ot-h{font-size:1.1rem; color:var(--text); margin:6px 0 12px;}
+.ot-h{font-size:1.1rem; color:var(--text); margin:6px 0 16px;}
 .ot-h + .ot-grid{margin-bottom:30px;}
-.ot-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px;}
-.ot-card{display:flex; flex-direction:column; gap:6px; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px 16px; color:var(--text); text-decoration:none; font:inherit; cursor:pointer; transition:border-color .15s, transform .15s;}
-a.ot-card:hover, button.ot-card:hover{border-color:var(--gold); transform:translateY(-1px);}
-.ot-card b{font-family:'Cinzel', Georgia, serif; color:var(--gold-bright); font-size:1rem;}
-.ot-card span{color:var(--text-dim); font-size:0.86rem;}
-.ot-card small{color:var(--text-dim); font-size:0.75rem; margin-top:auto;}
+.ot-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:18px;}
+@media (max-width:480px){ .ot-card{padding:20px;} .ot-card b{font-size:1.25rem;} .ot-ico{width:44px; height:44px;} }
+.ot-card{
+  position:relative; display:flex; flex-direction:column; gap:12px; text-align:left; color:var(--text); text-decoration:none; font:inherit; cursor:pointer;
+  background:linear-gradient(180deg, rgba(255,255,255,0.025), transparent 60%), #121417;
+  border:1px solid #2a2d33; border-top:2px solid var(--ac, #2a2d33); border-radius:3px; padding:24px 26px 26px;
+  transition:border-color .2s, transform .2s, box-shadow .2s;
+}
+a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:var(--ac, var(--gold)); box-shadow:0 10px 28px rgba(0,0,0,0.45), 0 0 0 1px var(--ac, var(--gold)) inset;}
+.ot-card:focus-visible{outline:2px solid var(--ac, var(--gold)); outline-offset:2px;}
+.ot-top{display:flex; align-items:center; gap:16px;}
+.ot-ico{width:52px; height:52px; flex-shrink:0; border:1px solid var(--ac, #6b5a2a); border-radius:3px; box-shadow:0 0 0 1px #000, 0 3px 10px rgba(0,0,0,0.6); background:#000;}
+.ot-card b{font-family:'Marcellus', 'Cinzel', Georgia, serif; font-weight:400; color:#f1ece0; font-size:1.32rem; line-height:1.12; letter-spacing:0;}
+.ot-card span{color:#a9a49a; font-size:0.92rem; line-height:1.6;}
+.ot-card small{color:#7d796f; font-size:0.75rem; margin-top:auto;}
 .ot-prof{cursor:default;}
 .ot-links{display:flex; gap:12px; flex-wrap:wrap; margin-top:auto; padding-top:4px;}
 .ot-links a{color:var(--gold-bright); font-size:0.82rem;}
@@ -1404,12 +1413,12 @@ const whSearch = q => `${WH_FOREVER}search?q=${encodeURIComponent(q)}`;
 let outilsTab = 'accueil';
 
 const OUTILS_LINKS = [
-  { t: 'Calculateur de talents', d: 'Les arbres de WoW Forever pour les neuf classes, niveau par niveau jusqu\'au 60, avec lien de partage.', u: 'https://www.wowhead.com/forever/talent-calc', s: 'Wowhead' },
-  { t: 'Calculateur de talents (wow.gg)', d: 'Une autre version, rapide à partager sur Discord.', u: 'https://wow.gg/talent-calculator/forever', s: 'wow.gg' },
-  { t: 'Simulations WoWSims', d: 'Simule ton DPS avec ton équipement, tes talents et ta rotation, et compare tes objets.', u: 'https://www.wowsims.com/forever/', s: 'WoWSims' },
-  { t: 'Base de données et guides', d: 'Objets, quêtes, PNJ et guides de classe et BiS de WoW Forever.', u: 'https://www.wowhead.com/forever', s: 'Wowhead' },
-  { t: 'Guides de montée des métiers', d: 'Planificateur 1-300 par métier, avec la liste des composants.', u: 'https://www.wowhead.com/forever/guides/professions', s: 'Wowhead' },
-  { t: 'Maîtres de métiers', d: 'Où trouver chaque maître de métier, y compris les nouveaux maîtres « Junior » des zones de départ.', u: 'https://www.warcrafttavern.com/forever/guides/profession-trainers/', s: 'Warcraft Tavern' },
+  { ic: 'inv_misc_book_11', c: '#7fd47f', t: 'Calculateur de talents', d: 'Les arbres de WoW Forever pour les neuf classes, niveau par niveau jusqu\'au 60, avec lien de partage.', u: 'https://www.wowhead.com/forever/talent-calc', s: 'Wowhead' },
+  { ic: 'inv_misc_book_09', c: '#7fd47f', t: 'Talents (wow.gg)', d: 'Une autre version, rapide à partager sur Discord.', u: 'https://wow.gg/talent-calculator/forever', s: 'wow.gg' },
+  { ic: 'inv_gizmo_02', c: '#e8893a', t: 'Simulations WoWSims', d: 'Simule ton DPS avec ton équipement, tes talents et ta rotation, et compare tes objets.', u: 'https://www.wowsims.com/forever/', s: 'WoWSims' },
+  { ic: 'inv_misc_book_06', c: '#c9a227', t: 'Base de données', d: 'Objets, quêtes, PNJ et guides de classe et BiS de WoW Forever.', u: 'https://www.wowhead.com/forever', s: 'Wowhead' },
+  { ic: 'trade_engineering', c: '#c9a227', t: 'Montée des métiers', d: 'Planificateur 1-300 par métier, avec la liste des composants.', u: 'https://www.wowhead.com/forever/guides/professions', s: 'Wowhead' },
+  { ic: 'inv_misc_map_01', c: '#6eaad4', t: 'Maîtres de métiers', d: 'Où trouver chaque maître de métier, y compris les nouveaux maîtres « Junior » des zones de départ.', u: 'https://www.warcrafttavern.com/forever/guides/profession-trainers/', s: 'Warcraft Tavern' },
 ];
 
 // Étapes : t = titre (nom anglais de la quête, pour la recherche Wowhead), d = détail, f = 'A' ou 'H' si propre à une faction
@@ -1522,19 +1531,24 @@ const T05_CHAIN = {
 };
 
 const PROF_GUIDES = [
-  { n: 'Alchimie', k: 'Mixologie (élixirs et flacons plus longs et plus forts), pierre philosophale améliorable.', wh: 'alchemy', wt: 'alchemy' },
-  { n: 'Forge', k: 'Réparation de tout ton équipement en déplacement, boucles de ceinture avec bonus de stats.', wh: 'blacksmithing', wt: 'blacksmithing' },
-  { n: 'Enchantement', k: 'Enchante tes propres anneaux, transmute les petits éclats en grands, fabrique bâtons et objets de main gauche.', wh: 'enchanting', wt: 'enchanting' },
-  { n: 'Ingénierie', k: 'Spécialisation gnome ou gobelin, robots de réparation et de composants au campement.', wh: 'engineering', wt: 'engineering' },
-  { n: 'Travail du cuir', k: 'Kits de brassards (puissance d\'attaque, puissance des sorts ou endurance), selles qui accélèrent la monture, nouveaux sacs.', wh: 'leatherworking', wt: 'leatherworking' },
-  { n: 'Couture', k: 'Broderie de cape (puissance d\'attaque, puissance des sorts ou endurance), plus d\'étoffe sur les ennemis.', wh: 'tailoring', wt: 'tailoring' },
-  { n: 'Cuisine', k: 'Seuls les cuisiniers fabriquent les feux de camp qui servent de base au campement. Beaucoup de plats donnent un petit bonus de repos.', wh: 'cooking', wt: 'cooking-leveling' },
-  { n: 'Secourisme', k: 'Les bandages soignent davantage et servent pour certaines quêtes.', wh: 'first-aid', wt: 'first-aid-leveling' },
-  { n: 'Pêche', k: 'Boîte à pêche, pêche dans la lave avec la bonne canne, nouvelles quêtes journalières.', wt: 'fishing-leveling' },
-  { n: 'Herboristerie', k: 'Résistance à la magie qui augmente avec le niveau du métier.', wt: 'herbalism' },
-  { n: 'Minage', k: '+5 % de points de vie, filons d\'arcanite spéciaux.', wt: 'mining' },
-  { n: 'Dépeçage', k: 'Dégâts supplémentaires contre les dragonkin et les bêtes, peaux rares utilisées dans plus de recettes.', wt: 'skinning' },
+  { ic: 'trade_alchemy', n: 'Alchimie', k: 'Mixologie (élixirs et flacons plus longs et plus forts), pierre philosophale améliorable.', wh: 'alchemy', wt: 'alchemy' },
+  { ic: 'trade_blacksmithing', n: 'Forge', k: 'Réparation de tout ton équipement en déplacement, boucles de ceinture avec bonus de stats.', wh: 'blacksmithing', wt: 'blacksmithing' },
+  { ic: 'trade_engraving', n: 'Enchantement', k: 'Enchante tes propres anneaux, transmute les petits éclats en grands, fabrique bâtons et objets de main gauche.', wh: 'enchanting', wt: 'enchanting' },
+  { ic: 'trade_engineering', n: 'Ingénierie', k: 'Spécialisation gnome ou gobelin, robots de réparation et de composants au campement.', wh: 'engineering', wt: 'engineering' },
+  { ic: 'trade_leatherworking', n: 'Travail du cuir', k: 'Kits de brassards (puissance d\'attaque, puissance des sorts ou endurance), selles qui accélèrent la monture, nouveaux sacs.', wh: 'leatherworking', wt: 'leatherworking' },
+  { ic: 'trade_tailoring', n: 'Couture', k: 'Broderie de cape (puissance d\'attaque, puissance des sorts ou endurance), plus d\'étoffe sur les ennemis.', wh: 'tailoring', wt: 'tailoring' },
+  { ic: 'inv_misc_food_15', n: 'Cuisine', k: 'Seuls les cuisiniers fabriquent les feux de camp qui servent de base au campement. Beaucoup de plats donnent un petit bonus de repos.', wh: 'cooking', wt: 'cooking-leveling' },
+  { ic: 'spell_holy_sealofsacrifice', n: 'Secourisme', k: 'Les bandages soignent davantage et servent pour certaines quêtes.', wh: 'first-aid', wt: 'first-aid-leveling' },
+  { ic: 'trade_fishing', n: 'Pêche', k: 'Boîte à pêche, pêche dans la lave avec la bonne canne, nouvelles quêtes journalières.', wt: 'fishing-leveling' },
+  { ic: 'spell_nature_naturetouchgrow', n: 'Herboristerie', k: 'Résistance à la magie qui augmente avec le niveau du métier.', wt: 'herbalism' },
+  { ic: 'trade_mining', n: 'Minage', k: '+5 % de points de vie, filons d\'arcanite spéciaux.', wt: 'mining' },
+  { ic: 'inv_misc_pelt_wolf_01', n: 'Dépeçage', k: 'Dégâts supplémentaires contre les dragonkin et les bêtes, peaux rares utilisées dans plus de recettes.', wt: 'skinning' },
 ];
+
+const WOW_ICON = n => `https://wow.zamimg.com/images/wow/icons/large/${n}.jpg`;
+function otTop(ic, title){
+  return `<div class="ot-top">${ic ? `<img class="ot-ico" src="${WOW_ICON(ic)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<b>${escapeHtml(title)}</b></div>`;
+}
 
 function outilsStore(key, val){
   try{
@@ -1615,15 +1629,15 @@ function renderOutils(){
 
   if(outilsTab === 'accueil'){
     const internal = [
-      { t: 'Quêtes d\'accès', d: 'Onyxia, Pic Rochenoire supérieur, Dalaran, Scholomance et les clés de donjon, étape par étape.', tab: 'acces', p: ACCESS_CHAINS.slice(0, 4).map(c => ({ ony: 'Onyxia', ubrs: 'Pic sup.', dala: 'Dalaran', scholo: 'Scholo' }[c.id]) + ' ' + progress(c)).join(' · ') },
-      { t: 'Set T0.5', d: 'La chaîne qui améliore ton set de donjon, avec les composants et l\'or à prévoir.', tab: 't05', p: progress(T05_CHAIN) + ' étapes' },
-      { t: 'Guides de métiers', d: 'Ce qui change sur Forever pour chaque métier et les meilleurs guides 1-300.', tab: 'metiers' },
-      { t: 'Qui peut me le craft ?', d: 'Cherche une recette parmi les fiches de la guilde.', go: 'metiers' },
+      { ic: 'inv_misc_key_14', c: '#a77bdb', t: 'Quêtes d\'accès', d: 'Onyxia, Pic Rochenoire supérieur, Dalaran, Scholomance et les clés de donjon, étape par étape.', tab: 'acces', p: ACCESS_CHAINS.slice(0, 4).map(c => ({ ony: 'Onyxia', ubrs: 'Pic sup.', dala: 'Dalaran', scholo: 'Scholo' }[c.id]) + ' ' + progress(c)).join(' · ') },
+      { ic: 'inv_chest_plate03', c: '#e6c25c', t: 'Set T0.5', d: 'La chaîne qui améliore ton set de donjon, avec les composants et l\'or à prévoir.', tab: 't05', p: progress(T05_CHAIN) + ' étapes' },
+      { ic: 'trade_alchemy', c: '#7fd47f', t: 'Guides de métiers', d: 'Ce qui change sur Forever pour chaque métier et les meilleurs guides 1-300.', tab: 'metiers' },
+      { ic: 'trade_blacksmithing', c: '#e8893a', t: 'Qui peut me le craft ?', d: 'Cherche une recette parmi les fiches de la guilde.', go: 'metiers' },
     ];
     el.innerHTML = `<h3 class="ot-h">Outils de la guilde</h3><div class="ot-grid">${internal.map(x =>
-      `<button type="button" class="ot-card" onclick="${x.go ? `goTo('${x.go}')` : `switchOutilsTab('${x.tab}')`}"><b>${escapeHtml(x.t)}</b><span>${escapeHtml(x.d)}</span>${x.p ? `<small>Ta progression : ${escapeHtml(x.p)}</small>` : ''}</button>`).join('')}</div>
+      `<button type="button" class="ot-card" style="--ac:${x.c}" onclick="${x.go ? `goTo('${x.go}')` : `switchOutilsTab('${x.tab}')`}">${otTop(x.ic, x.t)}<span>${escapeHtml(x.d)}</span>${x.p ? `<small>Ta progression : ${escapeHtml(x.p)}</small>` : ''}</button>`).join('')}</div>
       <h3 class="ot-h">Outils externes</h3><div class="ot-grid">${OUTILS_LINKS.map(x =>
-      `<a class="ot-card" href="${x.u}" target="_blank" rel="noopener"><b>${escapeHtml(x.t)} ↗</b><span>${escapeHtml(x.d)}</span><small>${escapeHtml(x.s)}</small></a>`).join('')}</div>`;
+      `<a class="ot-card" style="--ac:${x.c}" href="${x.u}" target="_blank" rel="noopener">${otTop(x.ic, x.t + ' ↗')}<span>${escapeHtml(x.d)}</span><small>${escapeHtml(x.s)}</small></a>`).join('')}</div>`;
     return;
   }
   if(outilsTab === 'acces'){
@@ -1641,7 +1655,7 @@ function renderOutils(){
   }
   // Guides de métiers
   el.innerHTML = `<p class="ot-note">Le plafond reste 300. Forever ajoute plus de 600 recettes, un système de campement (3 outils par métier qui donnent des bonus au groupe) et des maîtres « Junior » dans les zones de départ. Comme beaucoup de recettes changent de couleur par rapport à Classic, suis un guide fait pour Forever.</p>
-    <div class="ot-grid">${PROF_GUIDES.map(p => `<div class="ot-card ot-prof"><b>${escapeHtml(p.n)}</b><span>${escapeHtml(p.k)}</span>
+    <div class="ot-grid">${PROF_GUIDES.map(p => `<div class="ot-card ot-prof" style="--ac:#c9a227">${otTop(p.ic, p.n)}<span>${escapeHtml(p.k)}</span>
       <div class="ot-links">${p.wh ? `<a href="https://www.wowhead.com/forever/profession-leveling-guides/${p.wh}" target="_blank" rel="noopener">Guide 1-300 Wowhead ↗</a>` : ''}${p.wt ? `<a href="https://www.warcrafttavern.com/forever/guides/${p.wt}/" target="_blank" rel="noopener">Warcraft Tavern ↗</a>` : ''}</div></div>`).join('')}</div>
     <p class="ot-src">Sources : Wowhead Forever, Mobalytics et Warcraft Tavern (septembre à novembre 2026).</p>`;
 }
