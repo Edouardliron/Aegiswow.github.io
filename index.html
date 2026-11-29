@@ -557,11 +557,9 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
   </div>
   <div class="navlinks">
     <button id="nav-home" onclick="goTo('home')">Accueil</button>
-    <button id="nav-actus" onclick="goTo('actus')">Actus</button>
     <button id="nav-roster" onclick="goTo('roster')">Roster</button>
     <button id="nav-metiers" onclick="goTo('metiers')">Métiers</button>
     <button id="nav-outils" onclick="goTo('outils')">Outils</button>
-    <button id="nav-polls" onclick="goTo('polls')"><span class="nav-long">Sondages WoW Forever</span><span class="nav-short">Sondages</span></button>
     <button id="nav-profil" onclick="goTo('profil')">Profil</button>
   </div>
 </nav>
@@ -574,7 +572,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
       <svg class="emblem" viewBox="0 0 100 100" fill="none"><path d="M50 5 L90 20 L90 48 C90 75 72 92 50 98 C28 92 10 75 10 48 L10 20 Z" stroke="#e6c25c" stroke-width="3" fill="rgba(201,162,39,0.08)"/><path d="M50 22 L50 78 M32 40 L68 40" stroke="#e6c25c" stroke-width="3" stroke-linecap="round"/></svg>
       <h1>Guilde <span class="em">Aegis</span></h1>
       <p>Une nouvelle bannière se lève pour World of Warcraft : WoW Forever. Rejoignez-nous pour bâtir, ensemble, la guilde que nous voulons vraiment. Ouai ouai TA RACE</p>
-      <button class="cta" onclick="goTo('actus')">Voir les actus →</button>
+      <button class="cta" onclick="goTo('roster')">Voir le roster →</button>
     </div>
 
 
@@ -716,11 +714,9 @@ function goTo(view){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+view).classList.add('active');
   document.getElementById('nav-home').classList.toggle('active', view==='home');
-  document.getElementById('nav-actus').classList.toggle('active', view==='actus');
   document.getElementById('nav-roster').classList.toggle('active', view==='roster');
   document.getElementById('nav-metiers').classList.toggle('active', view==='metiers');
   document.getElementById('nav-outils').classList.toggle('active', view==='outils');
-  document.getElementById('nav-polls').classList.toggle('active', view==='polls');
   document.getElementById('nav-profil').classList.toggle('active', view==='profil');
   window.scrollTo({top:0, behavior:'smooth'});
   if(view==='actus') renderActus();
@@ -2567,7 +2563,7 @@ async function renderProfil(){
         <button type="button" class="pf-change" onclick="changePseudo()">Ce n'est pas moi, changer de pseudo</button>
       </div>
     </div>
-    ${n === 0 ? `<div class="qz-gate">Tu n'as pas encore répondu à une question. <button type="button" class="pf-link" onclick="goTo('polls')">Commencer l'épreuve</button></div>` : ''}
+    ${n === 0 ? `<div class="qz-gate">Tu n'as pas encore répondu à une question.</div>` : ''}
     <h3 class="r-title">Distinctions</h3>
     <div class="pf-ach-grid">${ach}</div>
     <h3 class="r-title">Titres à débloquer</h3>
