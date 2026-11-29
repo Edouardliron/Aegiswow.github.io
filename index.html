@@ -865,6 +865,8 @@ function parseSheet(rows){
   }
   if(head < 0) return { players: [] };
   if(col.cls == null) col.cls = col.name + 1;
+  // L'export gviz vide parfois l'en-tête « Niv. » : colonne sans titre juste après la classe
+  if(col.lvl == null && !norm(rows[head][col.cls + 1])) col.lvl = col.cls + 1;
   const players = [];
   let role = null;
   for(let i = head + 1; i < rows.length; i++){
