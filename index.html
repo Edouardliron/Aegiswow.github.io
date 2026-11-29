@@ -494,6 +494,49 @@ footer{
 .mt-note{color:var(--text-dim); font-size:0.8rem; margin-top:22px;}
 .mt-note code{background:var(--void); border:1px solid var(--line); border-radius:4px; padding:1px 6px; color:var(--gold-bright);}
 .mt-more{color:var(--text-dim); font-size:0.82rem; text-align:center; padding:10px;}
+
+/* ---- OUTILS ---- */
+.ot-h{font-size:1.1rem; color:var(--text); margin:6px 0 12px;}
+.ot-h + .ot-grid{margin-bottom:30px;}
+.ot-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px;}
+.ot-card{display:flex; flex-direction:column; gap:6px; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px 16px; color:var(--text); text-decoration:none; font:inherit; cursor:pointer; transition:border-color .15s, transform .15s;}
+a.ot-card:hover, button.ot-card:hover{border-color:var(--gold); transform:translateY(-1px);}
+.ot-card b{font-family:'Cinzel', Georgia, serif; color:var(--gold-bright); font-size:1rem;}
+.ot-card span{color:var(--text-dim); font-size:0.86rem;}
+.ot-card small{color:var(--text-dim); font-size:0.75rem; margin-top:auto;}
+.ot-prof{cursor:default;}
+.ot-links{display:flex; gap:12px; flex-wrap:wrap; margin-top:auto; padding-top:4px;}
+.ot-links a{color:var(--gold-bright); font-size:0.82rem;}
+.ot-bar{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:12px;}
+.ot-faction{display:inline-flex; border:1px solid var(--line); border-radius:20px; overflow:hidden;}
+.ot-faction button{background:var(--panel); border:none; color:var(--text-dim); padding:7px 16px; font:inherit; font-size:0.85rem; cursor:pointer;}
+.ot-faction button.active{background:var(--gold); color:#1a1408; font-weight:600;}
+.ot-jump{display:flex; gap:6px 14px; flex-wrap:wrap; font-size:0.84rem;}
+.ot-jump a{color:var(--text-dim);}
+.ot-jump a:hover{color:var(--gold-bright);}
+.ot-note{color:var(--text-dim); font-size:0.86rem; margin:6px 0 14px;}
+.ot-src{color:var(--text-dim); font-size:0.75rem; margin-top:16px;}
+.ot-chain{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:16px; scroll-margin-top:80px;}
+.ot-chain-head{display:flex; gap:12px; align-items:flex-start; justify-content:space-between;}
+.ot-chain-head h3{font-size:1.15rem; color:var(--gold-bright);}
+.ot-chain-head p{color:var(--text-dim); font-size:0.84rem;}
+.ot-reset{background:none; border:1px solid var(--line); border-radius:16px; color:var(--text-dim); font:inherit; font-size:0.75rem; padding:4px 10px; cursor:pointer; white-space:nowrap;}
+.ot-reset:hover{border-color:var(--gold); color:var(--text);}
+.ot-prog{margin:10px 0 4px; font-size:0.82rem; color:var(--text-dim);}
+.ot-prog b{color:var(--gold-bright);}
+.ot-steps{list-style:none; margin-top:6px;}
+.ot-steps li{display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px dashed rgba(42,52,65,0.7);}
+.ot-steps input{margin-top:4px; width:17px; height:17px; accent-color:var(--gold); flex-shrink:0; cursor:pointer;}
+.ot-steps label{display:flex; gap:10px; flex:1; min-width:0; cursor:pointer; font-size:0.88rem; color:var(--text-dim);}
+.ot-steps label b{color:var(--text); font-weight:600;}
+.ot-num{flex-shrink:0; width:22px; height:22px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:0.72rem; color:var(--text-dim);}
+.ot-steps li.done label{opacity:0.5;}
+.ot-steps li.done label b{text-decoration:line-through;}
+.ot-steps li.done .ot-num{background:var(--gold); border-color:var(--gold); color:#1a1408;}
+.ot-warn{color:#d9b24a; font-style:normal; font-size:0.8rem;}
+.ot-wh{flex-shrink:0; color:var(--text-dim); text-decoration:none; border:1px solid var(--line); border-radius:4px; padding:0 7px; font-size:0.85rem;}
+.ot-wh:hover{color:var(--gold-bright); border-color:var(--gold);}
+.ot-steps .tag{font-weight:500;}
 </style>
 </head>
 <body>
@@ -508,6 +551,7 @@ footer{
     <button id="nav-actus" onclick="goTo('actus')">Actus</button>
     <button id="nav-roster" onclick="goTo('roster')">Roster</button>
     <button id="nav-metiers" onclick="goTo('metiers')">Métiers</button>
+    <button id="nav-outils" onclick="goTo('outils')">Outils</button>
     <button id="nav-polls" onclick="goTo('polls')"><span class="nav-long">Sondages WoW Forever</span><span class="nav-short">Sondages</span></button>
     <button id="nav-profil" onclick="goTo('profil')">Profil</button>
   </div>
@@ -610,6 +654,16 @@ footer{
     <p class="mt-note">Les données viennent des fiches envoyées avec l'addon AegisExport (onglet Roster). Ta recette n'apparaît pas ? Ouvre la fenêtre du métier en jeu, puis renvoie ton code <code>/aegis</code>.</p>
   </section>
 
+  <!-- OUTILS -->
+  <section id="view-outils" class="view">
+    <div class="page-head">
+      <h2>Outils</h2>
+      <p>Quêtes d'accès, set T0.5, guides de métiers et les meilleurs outils de WoW Forever.</p>
+    </div>
+    <div class="cat-tabs" id="ot-tabs" style="margin:0 0 22px;"></div>
+    <div id="ot-content"></div>
+  </section>
+
   <!-- SONDAGES -->
   <section id="view-polls" class="view">
     <div class="page-head">
@@ -656,12 +710,14 @@ function goTo(view){
   document.getElementById('nav-actus').classList.toggle('active', view==='actus');
   document.getElementById('nav-roster').classList.toggle('active', view==='roster');
   document.getElementById('nav-metiers').classList.toggle('active', view==='metiers');
+  document.getElementById('nav-outils').classList.toggle('active', view==='outils');
   document.getElementById('nav-polls').classList.toggle('active', view==='polls');
   document.getElementById('nav-profil').classList.toggle('active', view==='profil');
   window.scrollTo({top:0, behavior:'smooth'});
   if(view==='actus') renderActus();
   if(view==='roster') renderRoster();
   if(view==='metiers') renderMetiers();
+  if(view==='outils') renderOutils();
   if(view==='polls') openPollsTab();
   if(view==='profil') renderProfil();
 }
@@ -1338,6 +1394,256 @@ function renderMetiersResults(){
     return `<div class="mt-item"><div class="mt-item-name">${link}<small>${escapeHtml(r.prof)}</small></div>
       <div class="mt-crafters">${r.crafters.map(crafterBtn).join('')}</div></div>`;
   }).join('')}</div>${hits.length > MT_LIMIT ? `<p class="mt-more">${hits.length - MT_LIMIT} autres résultats : précise ta recherche.</p>` : ''}`;
+}
+
+
+// ---------- Outils : liens, quêtes d'accès, set T0.5, guides de métiers ----------
+// Progression des cases cochées : gardée dans ce navigateur (localStorage).
+const WH_FOREVER = 'https://www.wowhead.com/forever/';
+const whSearch = q => `${WH_FOREVER}search?q=${encodeURIComponent(q)}`;
+let outilsTab = 'accueil';
+
+const OUTILS_LINKS = [
+  { t: 'Calculateur de talents', d: 'Les arbres de WoW Forever pour les neuf classes, niveau par niveau jusqu\'au 60, avec lien de partage.', u: 'https://www.wowhead.com/forever/talent-calc', s: 'Wowhead' },
+  { t: 'Calculateur de talents (wow.gg)', d: 'Une autre version, rapide à partager sur Discord.', u: 'https://wow.gg/talent-calculator/forever', s: 'wow.gg' },
+  { t: 'Simulations WoWSims', d: 'Simule ton DPS avec ton équipement, tes talents et ta rotation, et compare tes objets.', u: 'https://www.wowsims.com/forever/', s: 'WoWSims' },
+  { t: 'Base de données et guides', d: 'Objets, quêtes, PNJ et guides de classe et BiS de WoW Forever.', u: 'https://www.wowhead.com/forever', s: 'Wowhead' },
+  { t: 'Guides de montée des métiers', d: 'Planificateur 1-300 par métier, avec la liste des composants.', u: 'https://www.wowhead.com/forever/guides/professions', s: 'Wowhead' },
+  { t: 'Maîtres de métiers', d: 'Où trouver chaque maître de métier, y compris les nouveaux maîtres « Junior » des zones de départ.', u: 'https://www.warcrafttavern.com/forever/guides/profession-trainers/', s: 'Warcraft Tavern' },
+];
+
+// Étapes : t = titre (nom anglais de la quête, pour la recherche Wowhead), d = détail, f = 'A' ou 'H' si propre à une faction
+const ACCESS_CHAINS = [
+  {
+    id: 'ony', title: 'Repaire d\'Onyxia', sub: 'Amulette du Feu draconique · chaque raideur a besoin de la sienne', lvl: 'Niv. 50-60',
+    note: 'La chaîne est celle de Classic (pas de raccourci par amulette ébréchée sur Forever). Les étapes de donjon se font en groupe.',
+    steps: [
+      { f: 'A', t: 'Dragonkin Menace', d: 'Helendis Riverhorn, Vigie de Morgan (Steppes ardentes) : tue des dragonkin dans les Steppes ardentes.' },
+      { f: 'A', t: 'The True Masters', d: 'Série d\'allers-retours entre Lakeshire et Hurlevent (Magistrat Solomon, Highlord Bolvar Fordragon).' },
+      { f: 'A', t: 'Marshal Windsor', d: 'Retrouve le maréchal Windsor emprisonné dans les Profondeurs de Rochenoire.' },
+      { f: 'A', t: 'Jail Break!', d: 'Profondeurs de Rochenoire : récupère ses notes (Crumpled Up Note, A Shred of Hope) puis escorte Windsor hors de la prison. La clé de cellule tombe sur le Grand Inquisiteur Gerstahn.' },
+      { f: 'A', t: 'The Great Masquerade', d: 'Hurlevent : accompagne Windsor pour démasquer Lady Prestor.' },
+      { f: 'A', t: 'The Dragon\'s Eye', d: 'Va voir Haleh à Berceau-de-l\'Hiver (Mazthoril) avec l\'Œil du dragon.' },
+      { f: 'A', t: 'Drakefire Amulet', d: 'Tue le général Drakkisath au Pic Rochenoire supérieur, ramène le Sang du champion dragon noir à Haleh.' },
+      { f: 'H', t: 'Warlord\'s Command', d: 'Seigneur de guerre Goretooth, Kargath (Terres ingrates) : tue Omokk, Voone et Wyrmthalak au Pic Rochenoire inférieur et rapporte les documents importants.' },
+      { f: 'H', t: 'Eitrigg\'s Wisdom', d: 'Orgrimmar : parle à Eitrigg puis à Thrall.' },
+      { f: 'H', t: 'For The Horde!', d: 'Tue le chef de guerre Rend Main-noire au Pic Rochenoire supérieur et rapporte sa tête à Thrall.' },
+      { f: 'H', t: 'The Champion of the Horde', d: 'Va voir Rexxar dans les Désolace.' },
+      { f: 'H', t: 'Oculus Illusions', d: 'Myranda la Mégère (Maleterres de l\'Ouest) : apporte 20 yeux de dragonnet noir (Pic Rochenoire supérieur).' },
+      { f: 'H', t: 'Emberstrife', d: 'Marais d\'Âprefange : présente-toi à Emberstrife sous l\'illusion.' },
+      { f: 'H', t: 'The Test of Skulls', d: 'Tue quatre dragons élites dans quatre zones (Scryer, Somnus, Chronalis, Axtroz) et rapporte leurs crânes à Emberstrife. L\'étape la plus dure : prévois un groupe.' },
+      { f: 'H', t: 'Blood of the Black Dragon Champion', d: 'Tue le général Drakkisath au Pic Rochenoire supérieur, ramène son sang à Rexxar : il te remet l\'amulette.' },
+    ],
+  },
+  {
+    id: 'ubrs', title: 'Pic Rochenoire supérieur', sub: 'Sceau d\'ascension · un porteur suffit pour ouvrir la porte', lvl: 'Niv. 58-60',
+    note: 'Les gemmes ne tombent pas à chaque fois (environ une fois sur trois). Une fois la porte ouverte, le porteur peut repartir.',
+    steps: [
+      { t: 'Unadorned Seal of Ascension', d: 'Récupère le sceau sans ornement sur les mobs du Pic Rochenoire inférieur.' },
+      { t: 'Seal of Ascension', d: 'Vaelan, à l\'entrée du Pic Rochenoire inférieur : récupère les gemmes de Spirestone (Omokk), Smolderthorn (Voone) et Bloodaxe (Wyrmthalak).' },
+      { t: 'Seal of Ascension', d: 'Marais d\'Âprefange, Wyrmbog : utilise l\'Orbe d\'énergie draconique pour contrôler Emberstrife et forger le sceau.' },
+    ],
+  },
+  {
+    id: 'dala', title: 'Cité de Dalaran', sub: 'Clé des égouts de Dalaran · nouveau donjon de Forever', lvl: 'Niv. 28-33',
+    note: 'La chaîne Horde est plus longue. Les quêtes annexes de Keeper Bel\'varil (Moulin-de-Tarren) ne semblent pas nécessaires.',
+    steps: [
+      { f: 'A', t: 'An Alarming Request', d: 'Émissaire Jacques, mairie d\'Austrivage (Contreforts de Hautebrande).', q: 92432 },
+      { f: 'A', t: 'Heart of Disruption', d: 'Image de l\'archimage Modera, à la grille des égouts au nord-ouest de Dalaran (Montagnes d\'Alterac). Te donne la clé.', q: 92458 },
+      { f: 'H', t: 'Prison Break In', d: 'Magus Wordeen Voidglare, Moulin-de-Tarren : la chaîne passe par le camp d\'internement de Lordamere.' },
+      { f: 'H', t: 'Key to the City', d: 'Suite de la chaîne (à ne pas confondre avec la clé de Stratholme).', q: 93680 },
+      { f: 'H', t: 'Dalaran Patrols', d: 'Patrouilles autour de Dalaran.' },
+      { f: 'H', t: 'Blood in the Streets', d: 'Dernière quête avant l\'archimage Modera.' },
+      { f: 'H', t: 'Heart of Disruption', d: 'Image de l\'archimage Modera, à la grille des égouts au nord-ouest de Dalaran. Te donne la clé.', q: 96984 },
+    ],
+  },
+  {
+    id: 'scholo', title: 'Scholomance', sub: 'Clé squelette · un porteur suffit', lvl: 'Niv. 55-60',
+    note: 'Alternative : un voleur avec un crochetage élevé, ou un ingénieur avec une Charge de sape puissante.',
+    steps: [
+      { t: 'Scarlet Diversions', d: 'Camp du Noroît (Alliance) ou Le Rempart (Horde), Maleterres de l\'Ouest : première quête de la chaîne.' },
+      { t: 'All Along the Watchtowers', d: 'Andorhal : allume les quatre tours avec la torche.' },
+      { t: 'Skeletal Fragments', d: 'Rapporte 15 fragments de squelette à l\'alchimiste du camp.' },
+      { t: 'Mold Rhymes With...', d: 'Krinkle Goodsteel, Gadgetzan (Tanaris) : fabrique le moule de la clé (2 barres de thorium et des pièces d\'or).' },
+      { t: 'Fire Plume Forged', d: 'Forge la clé dans le lac de lave de la Crête de la Plume de feu (Cratère d\'Un\'Goro).' },
+      { t: 'Araj\'s Scarab', d: 'Tue Araj l\'Invocateur (élite niv. 61) à Andorhal.' },
+      { t: 'The Key to Scholomance', d: 'Rends le scarabée au camp : tu reçois la clé squelette.' },
+    ],
+  },
+  {
+    id: 'keys', title: 'Autres clés de donjon', sub: 'Optionnelles : elles ouvrent des raccourcis ou des ailes', lvl: '',
+    steps: [
+      { t: 'The Scarlet Key', d: 'Monastère écarlate : coffre d\'Arcaniste Doan à la fin de la Bibliothèque. Ouvre l\'Armurerie et la Cathédrale.' },
+      { t: 'Workshop Key', d: 'Gnomeregan : lâchée par l\'Électrocuteur 6000. Ouvre la porte de derrière.' },
+      { t: 'Dark Iron Legacy', d: 'Profondeurs de Rochenoire : quête de Franclorn Forgewright, tue Fineous Darkvire et pose Ironfel sur la statue. Donne la clé Ombreforge.' },
+      { t: 'Crescent Key', d: 'Hache-Tripes Est : lâchée par Pusillin. Ouvre les ailes Ouest et Nord.' },
+      { t: 'Key to the City', d: 'Stratholme : lâchée par le magistrat Barthilas. Ouvre l\'entrée de service côté mort-vivant.' },
+      { t: 'Mallet of Zul\'Farrak', d: 'Marteau sacré de Qiaga la Gardienne (Hinterlands), à consacrer sur l\'autel. Invoque Gahz\'rilla.' },
+      { t: 'The Scepter of Celebras', d: 'Maraudon : libère Celebras pour ouvrir un portail vers les Chutes de Chant-de-Terre.' },
+    ],
+  },
+];
+
+const T05_PIECES = { 1: 'Brassards', 8: 'Ceinture et gants', 17: 'Bottes, jambières et épaulières', 29: 'Casque et plastron' };
+const T05_CHAIN = {
+  id: 't05', title: 'Set de donjon 2 (T0.5)', sub: 'La longue chaîne qui améliore ton set de donjon · niveau 58 pour commencer, choix de la spé au 60',
+  note: 'Sur Forever, tu choisis la version de chaque pièce adaptée à ta spé. Coût : environ 227 po hors composants (20 + 40 + 40 po + le Brasero sacré). Il faut aussi la réputation Aube d\'argent au niveau Honoré.',
+  steps: [
+    { t: 'An Earnest Proposition', d: 'Deliana (Forgefer, The High Seat) ou Mokvar (Orgrimmar, Grommash Hold) : rends 15 échantillons de sang de Berceau-de-l\'Hiver (A) ou de venin de Silithus (H) + 20 po, et tes brassards T0.' },
+    { t: 'A Supernatural Device', d: 'Apporte le conteneur scellé à Mux Manascrambler, Gadgetzan (Tanaris).' },
+    { t: 'The Ectoplasmic Distiller', d: 'Donne à Mux : 1 convertisseur d\'arcanite délicat, 4 essences éternelles supérieures, 10 huiles d\'écaille-de-pierre, 25 cendres volcaniques et 40 po.' },
+    { t: 'Hunting for Ectoplasm', d: 'Avec le distillateur (carburant : carburant de fusée gobelin), récupère 12 ectoplasmes brûlés (Silithus), 12 gelés (Berceau-de-l\'Hiver) et 12 stables (Maleterres de l\'Est).' },
+    { t: 'A Portable Power Source', d: 'Tue le seigneur du magma Bokk (Steppes ardentes) pour son cœur de magma.' },
+    { t: 'A Shifty Merchant', d: 'Achète la baguette élémentaire gangrenée au diablotin Vi\'el, gorge de Murmenoir (Berceau-de-l\'Hiver), 40 po.' },
+    { t: 'Return to Deliana / Return to Mokvar', d: 'Rapporte le révélateur de fantômes extra-dimensionnel dans ta capitale.' },
+    { t: 'Just Compensation', d: 'Rends ta ceinture et tes gants T0, choisis ta boîte T0.5.' },
+    { t: 'In Search of Anthion', d: 'Utilise le révélateur devant la porte principale de Stratholme et parle à Anthion Harmon.' },
+    { t: 'Dead Man\'s Plea', d: 'Stratholme côté mort-vivant : tue le baron Rivendare en moins de 45 minutes et libère Ysida Harmon.', warn: 'Le départ exact du chrono sur Forever est à confirmer.' },
+    { t: 'Proof of Life', d: 'Rapporte le médaillon d\'Ysida à Anthion.' },
+    { t: 'Anthion\'s Strange Request', d: 'Donne à Anthion : 3 barres de sombrefer, 20 cuirs enchantés, 3 étoffes lunaires, 4 peaux robustes traitées.' },
+    { t: 'Anthion\'s Old Friend', d: 'Apporte la bannière à Falrin Treeshaper, bibliothèque de Hache-Tripes (Clé en croissant nécessaire).' },
+    { t: 'Falrin\'s Vendetta', d: 'Rapporte 25 perles de guerre ogres (Hache-Tripes).' },
+    { t: 'The Instigator\'s Enchantment', d: 'Donne à Falrin : 1 essence de spectre railleur (Hache-Tripes Ouest), 4 runes sombres, 8 grands éclats brillants.' },
+    { t: 'The Challenge', d: 'Profondeurs de Rochenoire, Cercle de la Loi : plante la bannière pendant l\'évènement, bats Theldren et ses gladiateurs.' },
+    { t: 'Anthion\'s Parting Words', d: 'Retourne voir Anthion, puis rends tes bottes, jambières et épaulières T0 dans ta capitale.' },
+    { t: 'Bodley\'s Unfortunate Fate', d: 'Utilise le révélateur devant l\'entrée du Pic Rochenoire pour trouver Bodley.' },
+    { t: 'Three Kings of Flame', d: 'Rapporte l\'incendicite d\'Incendius (Profondeurs), la braise d\'Emberseer (Pic supérieur), la cendre d\'Asharell et un Brasero sacré (~127 po, Aube d\'argent Honoré).', warn: 'Nouveau sur Forever : l\'Exécuteur Asharell (boss élite, sud des Steppes ardentes) remplace le duc des Cendres.' },
+    { t: 'Components of Importance', d: 'Bodley te demande une relique : restes druidiques (Silithus), relique de Brise-Étoile (Berceau-de-l\'Hiver), épée de zélote (Main de Tyr) ou cendres d\'âme (Île du Purgatoire).' },
+    { t: 'The Left Piece of Lord Valthalak\'s Amulet', d: 'Allume le brasero dans une salle de boss (Mor Grayhoof, Isalien, Jarien et Sothos ou Kormok), tue le boss invoqué.' },
+    { t: 'I See Alcaz Island In Your Future', d: 'Rapporte 20 algues-sang des nagas de l\'île d\'Alcaz (Marais d\'Âprefange).' },
+    { t: 'More Components of Importance', d: 'Bodley demande une deuxième relique.' },
+    { t: 'The Right Piece of Lord Valthalak\'s Amulet', d: 'Invoque et tue un deuxième boss pour l\'autre moitié.' },
+    { t: 'Final Preparations', d: 'Rapporte 40 brassards Rochenoire et 1 flacon de pouvoir suprême.' },
+    { t: 'Mea Culpa, Lord Valthalak', d: 'Pic Rochenoire supérieur : invoque et tue Lord Valthalak, utilise l\'amulette sur son corps.' },
+    { t: 'Return to Bodley', d: 'Bodley te donne le Brasero d\'invocation.' },
+    { t: 'Back to the Beginning', d: 'Retourne voir Deliana ou Mokvar.' },
+    { t: 'Saving the Best for Last', d: 'Rends ton casque et ton plastron T0 : le set est complet.' },
+  ],
+};
+
+const PROF_GUIDES = [
+  { n: 'Alchimie', k: 'Mixologie (élixirs et flacons plus longs et plus forts), pierre philosophale améliorable.', wh: 'alchemy', wt: 'alchemy' },
+  { n: 'Forge', k: 'Réparation de tout ton équipement en déplacement, boucles de ceinture avec bonus de stats.', wh: 'blacksmithing', wt: 'blacksmithing' },
+  { n: 'Enchantement', k: 'Enchante tes propres anneaux, transmute les petits éclats en grands, fabrique bâtons et objets de main gauche.', wh: 'enchanting', wt: 'enchanting' },
+  { n: 'Ingénierie', k: 'Spécialisation gnome ou gobelin, robots de réparation et de composants au campement.', wh: 'engineering', wt: 'engineering' },
+  { n: 'Travail du cuir', k: 'Kits de brassards (puissance d\'attaque, puissance des sorts ou endurance), selles qui accélèrent la monture, nouveaux sacs.', wh: 'leatherworking', wt: 'leatherworking' },
+  { n: 'Couture', k: 'Broderie de cape (puissance d\'attaque, puissance des sorts ou endurance), plus d\'étoffe sur les ennemis.', wh: 'tailoring', wt: 'tailoring' },
+  { n: 'Cuisine', k: 'Seuls les cuisiniers fabriquent les feux de camp qui servent de base au campement. Beaucoup de plats donnent un petit bonus de repos.', wh: 'cooking', wt: 'cooking-leveling' },
+  { n: 'Secourisme', k: 'Les bandages soignent davantage et servent pour certaines quêtes.', wh: 'first-aid', wt: 'first-aid-leveling' },
+  { n: 'Pêche', k: 'Boîte à pêche, pêche dans la lave avec la bonne canne, nouvelles quêtes journalières.', wt: 'fishing-leveling' },
+  { n: 'Herboristerie', k: 'Résistance à la magie qui augmente avec le niveau du métier.', wt: 'herbalism' },
+  { n: 'Minage', k: '+5 % de points de vie, filons d\'arcanite spéciaux.', wt: 'mining' },
+  { n: 'Dépeçage', k: 'Dégâts supplémentaires contre les dragonkin et les bêtes, peaux rares utilisées dans plus de recettes.', wt: 'skinning' },
+];
+
+function outilsStore(key, val){
+  try{
+    if(val === undefined) return JSON.parse(localStorage.getItem('aegis-outils:' + key) || 'null');
+    localStorage.setItem('aegis-outils:' + key, JSON.stringify(val));
+  }catch(e){ return null; }
+}
+let outilsFaction = outilsStore('faction') || 'A';
+
+function switchOutilsTab(t){ outilsTab = t; renderOutils(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function setOutilsFaction(f){ outilsFaction = f; outilsStore('faction', f); renderOutils(); }
+
+function chainSteps(chain){
+  return chain.steps.map((s, i) => ({ ...s, key: chain.id + ':' + i })).filter(s => !s.f || s.f === outilsFaction);
+}
+
+function toggleStep(input){
+  const done = outilsStore('done') || {};
+  if(input.checked) done[input.dataset.k] = 1; else delete done[input.dataset.k];
+  outilsStore('done', done);
+  input.closest('li').classList.toggle('done', input.checked);
+  const card = input.closest('.ot-chain');
+  const boxes = card.querySelectorAll('input[type=checkbox]');
+  const n = [...boxes].filter(b => b.checked).length;
+  card.querySelector('.ot-prog b').textContent = n;
+  card.querySelector('.ot-prog-fill').style.width = (boxes.length ? Math.round(n / boxes.length * 100) : 0) + '%';
+}
+
+function resetChain(id){
+  if(!confirm('Décocher toutes les étapes de cette chaîne ?')) return;
+  const done = outilsStore('done') || {};
+  Object.keys(done).forEach(k => { if(k.startsWith(id + ':')) delete done[k]; });
+  outilsStore('done', done);
+  renderOutils();
+}
+
+function chainCard(chain, opts){
+  const done = outilsStore('done') || {};
+  const steps = chainSteps(chain);
+  const n = steps.filter(s => done[s.key]).length;
+  const pct = steps.length ? Math.round(n / steps.length * 100) : 0;
+  return `<section class="ot-chain" id="chain-${chain.id}">
+    <div class="ot-chain-head">
+      <div><h3>${escapeHtml(chain.title)}</h3><p>${escapeHtml(chain.sub)}${chain.lvl ? ' · ' + escapeHtml(chain.lvl) : ''}</p></div>
+      <button type="button" class="ot-reset" onclick="resetChain('${chain.id}')">Tout décocher</button>
+    </div>
+    <div class="ot-prog"><span><b>${n}</b> / ${steps.length} étapes</span><div class="fi-bar-track"><div class="ot-prog-fill fi-bar-fill" style="width:${pct}%;background:var(--gold)"></div></div></div>
+    ${chain.note ? `<p class="ot-note">${escapeHtml(chain.note)}</p>` : ''}
+    <ol class="ot-steps">${steps.map((s, i) => {
+      const id = 'st-' + s.key.replace(/[^a-z0-9]/gi, '-');
+      const href = s.q ? `${WH_FOREVER}quest=${s.q}` : whSearch(s.t.split(' / ')[0]);
+      const piece = opts && opts.pieces && opts.pieces[+s.key.split(':')[1] + 1];
+      return `<li class="${done[s.key] ? 'done' : ''}">
+        <input type="checkbox" id="${id}" data-k="${s.key}" ${done[s.key] ? 'checked' : ''} onchange="toggleStep(this)">
+        <label for="${id}"><span class="ot-num">${i + 1}</span>
+          <span class="ot-txt"><b>${escapeHtml(s.t)}</b>${piece ? ` <span class="tag r1">T0.5 : ${escapeHtml(piece)}</span>` : ''}<br>${escapeHtml(s.d)}${s.warn ? `<br><em class="ot-warn">⚠ ${escapeHtml(s.warn)}</em>` : ''}</span></label>
+        <a class="ot-wh" href="${href}" target="_blank" rel="noopener" title="Voir sur Wowhead Forever" aria-label="Voir ${escapeHtml(s.t)} sur Wowhead Forever">↗</a>
+      </li>`;
+    }).join('')}</ol>
+  </section>`;
+}
+
+function factionSwitch(){
+  return `<div class="ot-faction" role="group" aria-label="Faction">
+    <button type="button" class="${outilsFaction === 'A' ? 'active' : ''}" onclick="setOutilsFaction('A')">Alliance</button>
+    <button type="button" class="${outilsFaction === 'H' ? 'active' : ''}" onclick="setOutilsFaction('H')">Horde</button>
+  </div>`;
+}
+
+const OUTILS_TABS = [['accueil', 'Tous les outils'], ['acces', 'Quêtes d\'accès'], ['t05', 'Set T0.5'], ['metiers', 'Guides de métiers']];
+
+function renderOutils(){
+  document.getElementById('ot-tabs').innerHTML = OUTILS_TABS.map(([k, l]) =>
+    `<button class="${k === outilsTab ? 'active' : ''}" onclick="switchOutilsTab('${k}')">${l}</button>`).join('');
+  const el = document.getElementById('ot-content');
+  const done = outilsStore('done') || {};
+  const progress = chain => { const s = chainSteps(chain); return `${s.filter(x => done[x.key]).length} / ${s.length}`; };
+
+  if(outilsTab === 'accueil'){
+    const internal = [
+      { t: 'Quêtes d\'accès', d: 'Onyxia, Pic Rochenoire supérieur, Dalaran, Scholomance et les clés de donjon, étape par étape.', tab: 'acces', p: ACCESS_CHAINS.slice(0, 4).map(c => ({ ony: 'Onyxia', ubrs: 'Pic sup.', dala: 'Dalaran', scholo: 'Scholo' }[c.id]) + ' ' + progress(c)).join(' · ') },
+      { t: 'Set T0.5', d: 'La chaîne qui améliore ton set de donjon, avec les composants et l\'or à prévoir.', tab: 't05', p: progress(T05_CHAIN) + ' étapes' },
+      { t: 'Guides de métiers', d: 'Ce qui change sur Forever pour chaque métier et les meilleurs guides 1-300.', tab: 'metiers' },
+      { t: 'Qui peut me le craft ?', d: 'Cherche une recette parmi les fiches de la guilde.', go: 'metiers' },
+    ];
+    el.innerHTML = `<h3 class="ot-h">Outils de la guilde</h3><div class="ot-grid">${internal.map(x =>
+      `<button type="button" class="ot-card" onclick="${x.go ? `goTo('${x.go}')` : `switchOutilsTab('${x.tab}')`}"><b>${escapeHtml(x.t)}</b><span>${escapeHtml(x.d)}</span>${x.p ? `<small>Ta progression : ${escapeHtml(x.p)}</small>` : ''}</button>`).join('')}</div>
+      <h3 class="ot-h">Outils externes</h3><div class="ot-grid">${OUTILS_LINKS.map(x =>
+      `<a class="ot-card" href="${x.u}" target="_blank" rel="noopener"><b>${escapeHtml(x.t)} ↗</b><span>${escapeHtml(x.d)}</span><small>${escapeHtml(x.s)}</small></a>`).join('')}</div>`;
+    return;
+  }
+  if(outilsTab === 'acces'){
+    el.innerHTML = `<div class="ot-bar">${factionSwitch()}<div class="ot-jump">${ACCESS_CHAINS.map(c => `<a href="#chain-${c.id}">${escapeHtml(c.title)}</a>`).join('')}</div></div>
+      <p class="ot-note">Coche chaque étape faite : ta progression reste dans ce navigateur. Les noms de quêtes sont en anglais, la flèche ↗ ouvre la quête sur Wowhead Forever.</p>
+      ${ACCESS_CHAINS.map(c => chainCard(c)).join('')}
+      <p class="ot-src">Sources : guides d'accès WoW Forever de ConquestCapped et bald.gg (novembre 2026). Pas d'accès requis pour le Sommet d'Hyjal et les Barrow Deeps (ouverture le 9 décembre).</p>`;
+    el.querySelectorAll('.ot-jump a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    return;
+  }
+  if(outilsTab === 't05'){
+    el.innerHTML = `<div class="ot-bar">${factionSwitch()}</div>${chainCard(T05_CHAIN, { pieces: T05_PIECES })}
+      <p class="ot-src">Source : guide T0.5 WoW Forever de ConquestCapped (mis à jour le 27 novembre 2026), recoupé avec le guide Classic de Warcraft Tavern.</p>`;
+    return;
+  }
+  // Guides de métiers
+  el.innerHTML = `<p class="ot-note">Le plafond reste 300. Forever ajoute plus de 600 recettes, un système de campement (3 outils par métier qui donnent des bonus au groupe) et des maîtres « Junior » dans les zones de départ. Comme beaucoup de recettes changent de couleur par rapport à Classic, suis un guide fait pour Forever.</p>
+    <div class="ot-grid">${PROF_GUIDES.map(p => `<div class="ot-card ot-prof"><b>${escapeHtml(p.n)}</b><span>${escapeHtml(p.k)}</span>
+      <div class="ot-links">${p.wh ? `<a href="https://www.wowhead.com/forever/profession-leveling-guides/${p.wh}" target="_blank" rel="noopener">Guide 1-300 Wowhead ↗</a>` : ''}${p.wt ? `<a href="https://www.warcrafttavern.com/forever/guides/${p.wt}/" target="_blank" rel="noopener">Warcraft Tavern ↗</a>` : ''}</div></div>`).join('')}</div>
+    <p class="ot-src">Sources : Wowhead Forever, Mobalytics et Warcraft Tavern (septembre à novembre 2026).</p>`;
 }
 
 // ---------- Sondages WoW Forever ----------
