@@ -172,6 +172,18 @@ footer{
 .cd-date strong{color:var(--text); font-weight:500;}
 .cd-launched{font-family:'Cinzel', Georgia, serif; font-size:1.3rem; color:var(--gold-bright); padding:10px 0;}
 
+/* ---- ANNONCE ACCUEIL ---- */
+.annonce{
+  display:flex; gap:18px; align-items:flex-start; margin:0 0 22px; padding:22px 24px; text-align:left;
+  background:linear-gradient(180deg, rgba(255,255,255,0.025), transparent 60%), var(--panel);
+  border:1px solid var(--line); border-top:2px solid var(--gold); border-radius:8px; --ac:var(--gold);
+}
+.annonce-lead{color:var(--gold-bright); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.12em;}
+.annonce h3{font-family:'Marcellus', 'Cinzel', Georgia, serif; font-weight:400; font-size:1.45rem; color:#f1ece0; margin:2px 0 6px; letter-spacing:0;}
+.annonce p{color:#a9a49a; font-size:0.95rem;}
+.annonce strong{color:var(--gold-bright);}
+@media (max-width:480px){ .annonce{padding:18px; gap:14px;} .annonce h3{font-size:1.2rem;} .annonce .ot-ico{width:44px; height:44px;} }
+
 /* ---- ROSTER (données du Google Sheet) ---- */
 .wowicon{
   width:44px; height:44px; flex-shrink:0; border-radius:5px; display:block; background:var(--void);
@@ -576,16 +588,25 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
     </div>
 
 
-    <div class="countdown" id="countdown" role="timer" aria-label="Décompte avant la sortie de WoW Forever">
-      <div class="cd-lead">Ouverture des serveurs</div>
-      <div class="cd-title">World of Warcraft : Forever</div>
+    <div class="annonce">
+      <img class="ot-ico" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_coin_01.jpg" alt="" onerror="this.remove()">
+      <div>
+        <div class="annonce-lead">Annonce</div>
+        <h3>La banque de guilde est achetée&nbsp;!</h3>
+        <p>Pour aider à la remplir, chaque membre est invité à y déposer <strong>5 po</strong>. Merci à tous pour votre participation&nbsp;!</p>
+      </div>
+    </div>
+
+    <div class="countdown" id="countdown" role="timer" aria-label="Décompte avant le début des raids">
+      <div class="cd-lead">Début des raids</div>
+      <div class="cd-title">Premier raid de la guilde</div>
       <div class="cd-grid" id="cd-grid">
         <div class="cd-unit"><span class="cd-num" id="cd-d">--</span><span class="cd-label">jours</span></div>
         <div class="cd-unit"><span class="cd-num" id="cd-h">--</span><span class="cd-label">heures</span></div>
         <div class="cd-unit"><span class="cd-num" id="cd-m">--</span><span class="cd-label">minutes</span></div>
         <div class="cd-unit"><span class="cd-num" id="cd-s">--</span><span class="cd-label">secondes</span></div>
       </div>
-      <div class="cd-date"><strong>Mercredi 4 novembre 2026, 15h00 PST</strong><br>soit minuit à Paris, dans la nuit du 4 au 5 novembre</div>
+      <div class="cd-date"><strong>Jeudi 10 décembre 2026, en soirée</strong><br>rendez-vous à 21h00, heure de Paris</div>
     </div>
 
     <div class="intro-block">
@@ -769,8 +790,8 @@ async function renderActus(){
 }
 
 // ---------- Décompte WoW Forever ----------
-// Lancement mondial : 4 novembre 2026, 15h00 PST = 23h00 UTC = minuit à Paris (5 novembre)
-const LAUNCH_DATE = new Date('2026-11-04T23:00:00Z');
+// Début des raids : jeudi 10 décembre 2026, 21h00 à Paris (20h00 UTC)
+const LAUNCH_DATE = new Date('2026-12-10T20:00:00Z');
 let cdTimer = null;
 
 function tickCountdown(){
@@ -778,7 +799,7 @@ function tickCountdown(){
   if(!grid) return;
   const diff = LAUNCH_DATE.getTime() - Date.now();
   if(diff <= 0){
-    grid.outerHTML = '<div class="cd-launched">WoW Forever est lancé. Tous à Azeroth !</div>';
+    grid.outerHTML = '<div class="cd-launched">Les raids ont commencé. Bonne chance à tous !</div>';
     if(cdTimer) clearInterval(cdTimer);
     return;
   }
