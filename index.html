@@ -615,6 +615,24 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
   .rd-item{gap:12px; padding:12px 14px;} .rd-date{width:42px; padding-right:10px;}
   .rd-head h3{font-size:1.45rem;}
 }
+
+/* Métiers : vue par joueur */
+.mt-views{margin-top:14px;}
+.mt-players{display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:14px;}
+.mt-pcard{background:linear-gradient(180deg, rgba(255,255,255,0.025), transparent 60%), var(--panel); border:1px solid var(--line); border-top:2px solid var(--cc); border-radius:6px; padding:14px 16px;}
+.mt-phead{display:flex; gap:12px; align-items:center; margin-bottom:6px;}
+.mt-phead .wowicon{width:38px; height:38px; border-color:var(--cc);}
+.mt-pname{background:none; border:none; padding:0; font-family:'Marcellus', 'Cinzel', Georgia, serif; font-size:1.2rem; color:var(--cc); cursor:pointer; text-align:left;}
+.mt-pname:hover{text-decoration:underline;}
+.mt-phead small{display:block; color:var(--text-dim); font-size:0.75rem;}
+.mt-pprof + .mt-pprof{margin-top:6px;}
+.mt-precipes{margin:2px 0 4px;}
+.mt-precipes summary{cursor:pointer; font-size:0.78rem; color:var(--gold-bright);}
+.mt-precipes input{width:100%; margin:6px 0; background:var(--void); color:var(--text); border:1px solid var(--line); border-radius:4px; padding:5px 8px; font-size:0.8rem;}
+.mt-precipes ul{list-style:none; max-height:200px; overflow-y:auto; font-size:0.8rem;}
+.mt-precipes li{padding:2px 0;}
+.mt-precipes li a{color:var(--text); text-decoration:none;}
+.mt-precipes li a:hover{color:var(--gold-bright);}
 </style>
 </head>
 <body>
@@ -744,6 +762,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
     <div class="mt-search">
       <input type="search" id="mt-q" placeholder="Ex : Flacon, Enchantement, Lingot…" autocomplete="off" aria-label="Rechercher une recette" oninput="renderMetiersResults()">
     </div>
+    <div class="mt-views" id="mt-views"></div>
     <div class="cat-tabs" id="mt-profs" style="margin:14px 0 20px;"></div>
     <div id="mt-results"></div>
     <p class="mt-note">Les données viennent des fiches envoyées avec l'addon AegisRoster (/aegis fiche, onglet Roster). Ta recette n'apparaît pas ? Ouvre la fenêtre du métier en jeu, puis renvoie ton code <code>/aegis fiche</code>.</p>
@@ -1558,6 +1577,8 @@ async function renderRaidDetail(code){
 
 // ---------- Métiers : « Qui peut me le craft ? » ----------
 let mtProf = 'all';
+let mtView = 'joueurs';   // 'joueurs' ou 'metiers'
+function switchMtView(v){ mtView = v; renderMetiersResults(); }
 const MT_LIMIT = 80;
 
 // Index des recettes : nom normalisé → { name, prof, id, kind, crafters: [fiche…] }
@@ -1604,6 +1625,41 @@ function renderMetiers(){
   renderMetiersResults();
 }
 
+
+// Vue « Par joueur » : chaque fiche avec ses métiers, leur niveau et ses patrons (même hors ligne : données du Google Sheet)
+function renderMtPlayers(){
+  const fiches = Object.values(FICHES)
+    .filter(f => mtProf === 'all' || (Array.isArray(f.profs) && f.profs.some(p => p.n === mtProf)) || (f.recipes && f.recipes[mtProf]))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+  const without = ROSTER.filter(p => !ficheOf(p.name)).map(p => p.name);
+  const cards = fiches.map(f => {
+    const ck = CLASS_FILE[f.class];
+    const col = ck ? CLASSES[ck].color : 'var(--text)';
+    const rec = f.recipes && !Array.isArray(f.recipes) ? f.recipes : {};
+    const kind = f.rt === 'item' ? 'item' : 'spell';
+    const profs = (Array.isArray(f.profs) ? f.profs : []).filter(p => mtProf === 'all' || p.n === mtProf);
+    const recNames = Object.keys(rec).filter(k => (mtProf === 'all' || k === mtProf) && Array.isArray(rec[k]) && rec[k].length);
+    const upd = f.updated ? new Date(f.updated) : (f.ts ? new Date(f.ts * 1000) : null);
+    const recipeBlock = name => {
+      const list = (rec[name] || []).slice().sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'fr'));
+      if(!list.length) return '';
+      return `<details class="mt-precipes"><summary>${list.length} patron${list.length > 1 ? 's' : ''}</summary>
+        <input type="search" placeholder="Filtrer…" aria-label="Filtrer les patrons de ${escapeHtml(name)}" oninput="filterRecipes(this)">
+        <ul>${list.map(r => `<li data-n="${escapeHtml(norm(r[1]))}">${r[0] ? `<a href="${WOWHEAD}${kind}=${encodeURIComponent(r[0])}" target="_blank" rel="noopener" data-wowhead="${kind}=${encodeURIComponent(r[0])}">${escapeHtml(r[1])}</a>` : escapeHtml(r[1])}</li>`).join('')}</ul></details>`;
+    };
+    const profHtml = profs.map(p => `<div class="mt-pprof">${fiBar(p.n, +p.r || 0, +p.m || 0, 'var(--gold)')}${recipeBlock(p.n)}</div>`).join('')
+      + recNames.filter(n => !profs.some(p => p.n === n)).map(n => `<div class="mt-pprof"><div class="fi-bar-top"><b>${escapeHtml(n)}</b></div>${recipeBlock(n)}</div>`).join('');
+    return `<div class="mt-pcard" style="--cc:${col}">
+      <div class="mt-phead">${iconImg({ ck }, 'wowicon')}
+        <div><button type="button" class="mt-pname" data-key="${escapeHtml(norm(f.name))}" onclick="openFiche(this.dataset.key)">${escapeHtml(f.name)}</button>
+        <small>${f.level ? 'Niv. ' + escapeHtml(f.level) : ''}${upd && !isNaN(upd) ? ' · fiche du ' + upd.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}</small></div></div>
+      ${profHtml || '<p class="fi-empty">Aucun métier dans sa fiche.</p>'}
+    </div>`;
+  }).join('');
+  return (cards ? `<div class="mt-players">${cards}</div>` : `<div class="leaderboard-empty">Personne n'a encore envoyé de fiche avec ce métier.</div>`)
+    + (mtProf === 'all' && without.length ? `<p class="mt-note"><b>Sans fiche (${without.length})</b> : ${without.map(escapeHtml).join(', ')}. Il leur suffit de taper <code>/aegis fiche</code> en jeu et de coller le code dans l'onglet Roster.</p>` : '');
+}
+
 function renderMetiersResults(){
   const out = document.getElementById('mt-results');
   const profsEl = document.getElementById('mt-profs');
@@ -1620,6 +1676,13 @@ function renderMetiersResults(){
   }
 
   const q = norm(document.getElementById('mt-q').value);
+  document.getElementById('mt-views').innerHTML = q ? '' : `<div class="ot-faction" role="group" aria-label="Affichage">
+    <button type="button" class="${mtView === 'joueurs' ? 'active' : ''}" onclick="switchMtView('joueurs')">Par joueur</button>
+    <button type="button" class="${mtView === 'metiers' ? 'active' : ''}" onclick="switchMtView('metiers')">Par métier</button></div>`;
+  if(!q && mtView === 'joueurs'){
+    out.innerHTML = renderMtPlayers();
+    return;
+  }
   if(!q){
     // Vue d'ensemble : qui a quel métier, à quel niveau
     const shown = profs.filter(([n]) => mtProf === 'all' || n === mtProf);
