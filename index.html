@@ -730,6 +730,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
           <li>Télécharge l'addon <a href="addon/AegisRoster.zip" download>AegisRoster</a> et décompresse-le dans le dossier <code>Interface\AddOns</code> de WoW Forever (dans le dossier d'installation de World of Warcraft).</li>
           <li>En jeu, ouvre une fois la fenêtre de chacun de tes métiers pour que l'addon lise tes recettes.</li>
           <li>Tape <code>/aegis fiche</code>, copie le code avec Ctrl+C et colle-le ci-dessous.</li>
+          <li><b>Officiers :</b> <code>/aegis fiches maj</code> puis <code>/aegis fiches</code> donnent d'un coup les fiches de tous les joueurs connectés qui ont l'addon : colle tout ici.</li>
         </ol>
         <textarea id="fi-code" placeholder="AEGIS1:…" spellcheck="false" aria-label="Code de ta fiche (/aegis fiche)"></textarea>
         <div class="fi-row">
@@ -1304,23 +1305,38 @@ async function sendFiche(){
   const btn = document.getElementById('fi-send');
   const box = document.getElementById('fi-code');
   msg.className = 'fi-msg'; msg.textContent = '';
-  let parsed;
-  try{ parsed = decodeAegisCode(box.value); }
-  catch(e){ msg.className = 'fi-msg err'; msg.textContent = '✖ Code illisible : ' + e.message; return; }
+  // Un ou plusieurs codes (/aegis fiches donne une fiche par ligne)
+  const parts = box.value.split(/\s+/).filter(Boolean);
+  const codes = []; let firstErr = null;
+  parts.forEach(pc => { try{ codes.push(decodeAegisCode(pc)); }catch(e){ firstErr = firstErr || e; } });
+  if(!codes.length){ msg.className = 'fi-msg err'; msg.textContent = '✖ Code illisible : ' + (firstErr ? firstErr.message : 'rien à envoyer.'); return; }
 
-  btn.disabled = true; msg.textContent = 'Envoi…';
-  try{
-    const res = await fetch(FICHES_API_URL, { method: 'POST', body: JSON.stringify({ action: 'importChar', code: parsed.raw }) });
-    const out = await res.json();
-    if(!out || !out.ok) throw new Error(out && out.error || 'réponse inattendue du serveur');
+  btn.disabled = true;
+  const done = [], failed = [];
+  for(let i = 0; i < codes.length; i++){
+    const c = codes[i];
+    msg.className = 'fi-msg';
+    msg.textContent = codes.length > 1 ? `Envoi ${i + 1} / ${codes.length} (${c.data.name})…` : 'Envoi…';
+    try{
+      const res = await fetch(FICHES_API_URL, { method: 'POST', body: JSON.stringify({ action: 'importChar', code: c.raw }) });
+      const out = await res.json();
+      if(!out || !out.ok) throw new Error(out && out.error || 'réponse inattendue du serveur');
+      done.push(out);
+    }catch(e){ failed.push(c.data.name + ' (' + e.message + ')'); }
+  }
+  btn.disabled = false;
+  if(done.length) await loadFiches();
+  if(codes.length === 1 && done.length === 1){
+    const out = done[0];
     msg.className = 'fi-msg ok';
     msg.textContent = `✔ ${out.name} : ${out.gear} objets, ${out.profs} métier(s), ${out.recipes} recette(s) enregistrés.`;
     box.value = '';
-    await loadFiches();
-  }catch(e){
-    msg.className = 'fi-msg err';
-    msg.textContent = '✖ Envoi impossible : ' + e.message;
-  }finally{ btn.disabled = false; }
+    return;
+  }
+  msg.className = 'fi-msg ' + (failed.length ? 'err' : 'ok');
+  msg.textContent = (done.length ? `✔ ${done.length} fiche(s) enregistrée(s) : ${done.map(o => o.name).join(', ')}.` : '')
+    + (failed.length ? ` ✖ Échec : ${failed.join(', ')}.` : '');
+  if(!failed.length) box.value = '';
 }
 
 function fiBar(label, value, max, color){
