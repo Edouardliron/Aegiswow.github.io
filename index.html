@@ -177,11 +177,11 @@ footer{
   width:44px; height:44px; flex-shrink:0; border-radius:5px; display:block; background:var(--void);
   border:2px solid var(--cc, var(--line)); box-shadow:0 0 0 1px #000, 0 2px 8px rgba(0,0,0,0.5);
 }
-.r-stats{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:14px;}
+.r-stats{display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; margin-bottom:14px;}
 .r-stat{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px 12px; text-align:center;}
 .r-stat b{display:block; font-family:'Cinzel', Georgia, serif; font-size:1.7rem; color:var(--text); line-height:1.1;}
 .r-stat span{display:block; margin-top:4px; font-size:0.8rem; color:var(--text-dim);}
-.r-stat.tank b{color:#6eaad4;} .r-stat.heal b{color:#91c875;} .r-stat.dps b{color:#d15959;}
+.r-stat.lvl b{color:var(--gold-bright);} .r-stat.tank b{color:#6eaad4;} .r-stat.heal b{color:#91c875;} .r-stat.dps b{color:#d15959;}
 .r-classbar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
 .r-classchip{
   display:flex; align-items:center; gap:7px; padding:4px 12px 4px 4px;
@@ -425,6 +425,7 @@ footer{
 .fi-msg.ok{color:#91c875;} .fi-msg.err{color:#e07a7a;}
 .r-card.has-fiche{cursor:pointer; transition:border-color .15s, transform .15s;}
 .r-card.has-fiche:hover, .r-card.has-fiche:focus-visible{border-color:var(--cc); transform:translateY(-1px); outline:none;}
+.r-rerolls{font-size:0.72rem; color:var(--text-dim); margin-top:6px;}
 .tag.fiche{border-color:var(--gold); color:var(--gold-bright);}
 
 .fi-overlay{position:fixed; inset:0; z-index:100; background:rgba(5,7,10,0.78); backdrop-filter:blur(3px); display:none; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto;}
@@ -801,13 +802,16 @@ function roleKey(text){
 }
 
 function buildPlayer(row){
-  const [name, classText, roleText] = row.map(c => (c || '').trim());
+  const o = Array.isArray(row) ? { name: row[0], classText: row[1], roleText: row[2] } : row;
+  const clean = v => String(v == null ? '' : v).trim().replace(/^[—–-]$/, '');
+  const name = clean(o.name), classText = clean(o.classText), roleText = clean(o.roleText), spec = clean(o.spec);
   const ck = classKey(classText);
-  const rk = roleKey(roleText || classText);
-  const hay = norm(classText + ' ' + roleText);
-  const spec = SPECS.find(sp => sp[0] === ck && sp[1].test(hay));
-  const roleLabel = { tank: 'Tank', heal: 'Soins', melee: 'DPS Mêlée', ranged: 'DPS Distance' }[rk];
-  return { name, ck, rk, specLabel: spec ? spec[2] : roleLabel };
+  const rk = o.rk || (roleText ? roleKey(roleText) : roleKey(classText + ' ' + spec));
+  const hay = norm(classText + ' ' + roleText + ' ' + spec + ' ' + ({ tank: 'tank', heal: 'heal', melee: 'cac', ranged: 'distance' }[rk] || ''));
+  const sp = SPECS.find(x => x[0] === ck && x[1].test(hay));
+  const roleLabel = { tank: 'Tank', heal: 'Soins', melee: 'DPS Mêlée', ranged: 'DPS Distance', none: 'Rôle à définir' }[rk];
+  const lvl = parseInt(o.level, 10);
+  return { name, ck, rk, specLabel: spec || (sp ? sp[2] : roleLabel), level: isNaN(lvl) ? null : lvl, rank: clean(o.rank), rerolls: clean(o.rerolls) };
 }
 
 function parseCSV(text){
@@ -828,55 +832,116 @@ function parseCSV(text){
   return rows;
 }
 
+function sectionRole(text){
+  const t = norm(text);
+  if(!t) return null;
+  if(t.includes('tank')) return 'tank';
+  if(t.includes('heal') || t.includes('soin')) return 'heal';
+  if(t.includes('cac') || t.includes('melee')) return 'melee';
+  if(t.includes('distance')) return 'ranged';
+  if(t.includes('sans role')) return 'none';
+  return null;
+}
+
 function parseSheet(rows){
-  // Joueurs : tableau A-H, sous la ligne d'en-tête "Pseudo en jeu"
-  let head = rows.findIndex(r => norm(r[0]) === 'pseudo en jeu');
-  if(head < 0) head = 2;
+  // Repère la ligne d'en-tête (« Joueur (main) » ou ancien format « Pseudo en jeu »)
+  let head = -1, col = {};
+  for(let i = 0; i < Math.min(rows.length, 15) && head < 0; i++){
+    const j = rows[i].findIndex(c => ['joueur (main)', 'joueur', 'pseudo en jeu'].includes(norm(c)));
+    if(j >= 0){
+      head = i;
+      rows[i].forEach((c, k) => {
+        const n = norm(c);
+        if(k < j) return;
+        if(k === j) col.name = k;
+        else if(n === 'classe' && col.cls == null) col.cls = k;
+        else if(n.startsWith('niv') && col.lvl == null) col.lvl = k;
+        else if(n === 'spe' && col.spec == null) col.spec = k;
+        else if(n === 'rang' && col.rank == null) col.rank = k;
+        else if(n === 'rerolls' && col.rerolls == null) col.rerolls = k;
+        else if(n === 'role' && col.role == null) col.role = k;
+      });
+    }
+  }
+  if(head < 0) return { players: [] };
+  if(col.cls == null) col.cls = col.name + 1;
   const players = [];
+  let role = null;
   for(let i = head + 1; i < rows.length; i++){
     const r = rows[i];
-    if(!(r[0] || '').trim() || !classKey(r[1])) continue;
-    players.push(buildPlayer(r.slice(0, 3)));
+    const name = (r[col.name] || '').trim();
+    // Ligne de section (« 🛡 TANK · 5 ») : dans les colonnes à gauche du nom
+    if(!name){
+      const sec = r.slice(0, col.name).map(sectionRole).find(Boolean);
+      if(sec) role = sec;
+      continue;
+    }
+    if(!classKey(r[col.cls])) continue;
+    players.push(buildPlayer({
+      name, classText: r[col.cls], roleText: col.role != null ? r[col.role] : '', rk: col.role != null ? null : role,
+      level: col.lvl != null ? r[col.lvl] : '', spec: col.spec != null ? r[col.spec] : '',
+      rank: col.rank != null ? r[col.rank] : '', rerolls: col.rerolls != null ? r[col.rerolls] : '',
+    }));
   }
   return { players };
 }
 // </pure>
 
 // Copie du Sheet (utilisée tant que la synchro en direct n'a pas abouti)
+// [nom, classe, niveau, spé, rang, rerolls, rôle] — copie du Sheet du 29/11/2026
 const ROSTER_SNAPSHOT = [
-  ['Xion','Paladin','Tank'],
-  ['Pipola','Druide','Tank'],
-  ['Kaivin','Guerrier','Tank'],
-  ['Last','Guerrier','Tank'],
-  ['Frozen','Druide','Heal'],
-  ['Amasty','Paladin','Heal'],
-  ['Ursfal','Chaman','Heal'],
-  ['Zel','Paladin','Heal'],
-  ['Myllia','Prêtre','Heal'],
-  ['Drepa','Prêtre','Heal'],
-  ['Minucar','Prêtre ombre','DPS Distance'],
-  ['Océ','Prêtre ombre','DPS Distance'],
-  ['JeanFreez','Mage','DPS Distance'],
-  ['Whael','Guerrier','DPS Mêlée'],
-  ['Chammaleau','Chaman Amélio','DPS Mêlée'],
-  ['Monia','Démoniste','DPS Distance'],
-  ['Soliane','Chaman elem','DPS Distance'],
-  ['Sam','Chasseur','DPS Distance'],
-  ['Teg','Chasseur','DPS Distance'],
-  ['Tryma','Voleur','DPS Mêlée'],
-  ['Slo','Voleur','DPS Mêlée'],
-  ['Lamap','Paladin','DPS Mêlée'],
-  ['Sega','Druide','DPS Distance'],
-  ['Anacronik','Guerrier','DPS Mêlée'],
-  ['Nekh','Druide','DPS Mêlée'],
-  ['Mivha','Chaman Amélio','DPS Mêlée'],
-  ['Robee','Druide','DPS Mêlée'],
-  ['Kountry','Démoniste','DPS Distance'],
-  ['Tyen','Guerrier','DPS Mêlée'],
-  ['Kalrend','Démoniste','DPS Distance'],
+  ["Pipola Dawnspark", "Druide", "47", "", "Membre", "", "Tank"],
+  ["Kaivin Forever", "Guerrier", "60", "", "Novice", "", "Tank"],
+  ["Last Fight", "Guerrier", "54", "", "Membre", "Last Blessing (Prêtre 7)", "Tank"],
+  ["Aelin Ashryven", "Paladin", "60", "", "Membre", "", "Tank"],
+  ["Whael Leahw", "Paladin", "60", "", "Maître de guilde", "", "Tank"],
+  ["Ursfal Secundus", "Chaman", "60", "", "Membre", "", "Heal"],
+  ["Slibar Sakaniolle", "Chaman", "53", "", "Novice", "Marlène Saceur (Guerrier 52)", "Heal"],
+  ["Frozen Game", "Druide", "60", "", "Membre", "", "Heal"],
+  ["Amasty Aigri", "Paladin", "60", "", "Officier", "Permis Camion (Démoniste 8)  ·  Larue Lavrei (Chaman 3)", "Heal"],
+  ["Zel Niflheim", "Paladin", "19", "", "Novice", "", "Heal"],
+  ["Drepa Nos", "Prêtre", "56", "", "Membre", "", "Heal"],
+  ["Edonne Bales", "Prêtre", "55", "", "Membre", "", "Heal"],
+  ["Kvasir Mivhason", "Chaman", "60", "", "Membre", "", "DPS Mêlée"],
+  ["Gros Nembourg", "Chaman", "56", "", "Membre", "", "DPS Mêlée"],
+  ["Kavu Vonsniffeur", "Chaman", "52", "", "Novice", "", "DPS Mêlée"],
+  ["Nekh Nekh", "Druide", "60", "", "Membre", "", "DPS Mêlée"],
+  ["Robee Nhood", "Druide", "45", "", "Membre", "", "DPS Mêlée"],
+  ["Oxi War", "Guerrier", "60", "", "Novice", "", "DPS Mêlée"],
+  ["Astre Bales", "Guerrier", "55", "", "Membre", "", "DPS Mêlée"],
+  ["Badoush Pendagron", "Paladin", "57", "", "Novice", "Badoush Filsdegloin (Chasseur 34)", "DPS Mêlée"],
+  ["Lolmaps Lebourbier", "Paladin", "56", "", "Membre", "", "DPS Mêlée"],
+  ["Tryma Noctis", "Voleur", "60", "", "Membre", "", "DPS Mêlée"],
+  ["Stabitha Stopsis", "Voleur", "37", "", "Novice", "", "DPS Mêlée"],
+  ["Akylios Nightshade", "Voleur", "31", "", "Novice", "", "DPS Mêlée"],
+  ["Soliane Cham", "Chaman", "60", "", "Membre", "Soliane Drood (Druide 30)  ·  Soliane Pal (Paladin 18)", "DPS Distance"],
+  ["Sam Samdudémon", "Chasseur", "60", "", "Membre", "", "DPS Distance"],
+  ["Teg Hunt", "Chasseur", "60", "", "Membre", "", "DPS Distance"],
+  ["Makx Pewpew", "Chasseur", "53", "", "Membre", "", "DPS Distance"],
+  ["Thørmund Fléaudøgres", "Chasseur", "43", "", "Novice", "", "DPS Distance"],
+  ["Ellfia Hunt", "Chasseur", "25", "", "Novice", "", "DPS Distance"],
+  ["Monia Demon", "Démoniste", "60", "", "Membre", "", "DPS Distance"],
+  ["Chamma Lockk", "Démoniste", "33", "", "Membre", "", "DPS Distance"],
+  ["Ultimatum Atlas", "Druide", "60", "", "Membre", "", "DPS Distance"],
+  ["Frozen Frozi", "Mage", "59", "", "Novice", "", "DPS Distance"],
+  ["Yeh Qiu", "Mage", "56", "", "Novice", "", "DPS Distance"],
+  ["Zouz Frostborne", "Mage", "53", "", "Novice", "", "DPS Distance"],
+  ["Tout Rose", "Mage", "35", "", "Novice", "", "DPS Distance"],
+  ["Kroz Manaspender", "Mage", "33", "", "Novice", "", "DPS Distance"],
+  ["Creølitøs Lebleu", "Mage", "26", "", "Novice", "", "DPS Distance"],
+  ["Bru Xy", "Prêtre", "60", "", "Membre", "", "DPS Distance"],
+  ["Océanos Hurleforge", "Prêtre", "60", "", "Membre", "", "DPS Distance"],
+  ["Kalrend Duskshade", "Prêtre", "48", "", "Novice", "", "DPS Distance"],
+  ["Monia Drood", "Druide", "25", "", "Novice", "", "none"],
+  ["Samgratte Lefion", "Druide", "24", "", "Novice", "", "none"],
+  ["Thar Lépok", "Druide", "7", "", "Novice", "", "none"],
+  ["Barba Nama", "Paladin", "53", "", "Novice", "", "none"],
+  ["Ilass Asco", "Paladin", "36", "", "Novice", "", "none"],
+  ["Katenyss Aocylah", "Paladin", "28", "", "Novice", "Dèmo Niaque (Démoniste 15)", "none"],
+  ["Cahbir Thegreat", "Prêtre", "41", "", "Novice", "", "none"],
 ];
 
-let ROSTER = ROSTER_SNAPSHOT.map(buildPlayer);
+let ROSTER = ROSTER_SNAPSHOT.map(r => buildPlayer({ name: r[0], classText: r[1], level: r[2], spec: r[3], rank: r[4], rerolls: r[5], rk: r[6] === 'none' ? 'none' : null, roleText: r[6] === 'none' ? '' : r[6] }));
 let rosterLive = false;
 let rosterFilter = 'all';
 
@@ -885,6 +950,7 @@ const ROLE_META = {
   heal:   { label: 'Soigneurs',    icon: 'spell_holy_flashheal' },
   melee:  { label: 'DPS Mêlée',    icon: 'ability_meleedamage' },
   ranged: { label: 'DPS Distance', icon: 'ability_marksmanship' },
+  none:   { label: 'Sans rôle',    icon: null },
 };
 function iconImg(p, cls){
   const c = CLASSES[p.ck];
@@ -893,7 +959,7 @@ function iconImg(p, cls){
 }
 
 function roleIcon(rk){
-  return `<img src="${ICON_DATA.roles[rk]}" alt="">`;
+  return ICON_DATA.roles[rk] ? `<img src="${ICON_DATA.roles[rk]}" alt="">` : '';
 }
 
 function playerByName(name){
@@ -910,7 +976,8 @@ function renderRosterHeader(){
     <div class="r-stat"><b>${ROSTER.length}</b><span>inscrits</span></div>
     <div class="r-stat tank"><b>${count('tank')}</b><span>tanks</span></div>
     <div class="r-stat heal"><b>${count('heal')}</b><span>soigneurs</span></div>
-    <div class="r-stat dps"><b>${dps}</b><span>DPS</span></div>`;
+    <div class="r-stat dps"><b>${dps}</b><span>DPS</span></div>
+    <div class="r-stat lvl"><b>${ROSTER.filter(p => p.level >= 60).length}</b><span>niveau 60</span></div>`;
 
   document.getElementById('r-classbar').innerHTML = Object.keys(CLASSES).map(k => {
     const n = ROSTER.filter(p => p.ck === k).length;
@@ -922,13 +989,13 @@ function renderRosterHeader(){
 }
 
 const ROSTER_FILTERS = [
-  ['all', 'Tous'], ['tank', 'Tanks'], ['heal', 'Soigneurs'], ['melee', 'DPS Mêlée'], ['ranged', 'DPS Distance'],
+  ['all', 'Tous'], ['tank', 'Tanks'], ['heal', 'Soigneurs'], ['melee', 'DPS Mêlée'], ['ranged', 'DPS Distance'], ['none', 'Sans rôle'],
 ];
 
 function filterPlayers(f){
   const all = rosterWithFiches();
   switch(f){
-    case 'tank': case 'heal': case 'melee': case 'ranged': return all.filter(p => p.rk === f);
+    case 'tank': case 'heal': case 'melee': case 'ranged': case 'none': return all.filter(p => p.rk === f);
     default: return all;
   }
 }
@@ -938,8 +1005,16 @@ function switchRosterFilter(f){ rosterFilter = f; renderRosterGrid(); }
 function playerCard(p){
   const c = CLASSES[p.ck];
   const f = ficheOf(p.name);
-  const click = f ? ` has-fiche" tabindex="0" role="button" aria-label="Voir la fiche de ${escapeHtml(p.name)}" data-key="${escapeHtml(norm(p.name))}" onclick="openFiche(this.dataset.key)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}` : '';
-  const tags = f ? `<div class="r-tags"><span class="tag fiche">Fiche</span>${f.level ? `<span class="tag">Niv. ${escapeHtml(f.level)}</span>` : ''}${f.ilvl ? `<span class="tag">iLvl ${escapeHtml(f.ilvl)}</span>` : ''}</div>` : '';
+  const click = f ? ` has-fiche" tabindex="0" role="button" aria-label="Voir la fiche de ${escapeHtml(p.name)}" data-key="${escapeHtml(f ? norm(f.name) : '')}" onclick="openFiche(this.dataset.key)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}` : '';
+  const lvl = (f && f.level) || p.level;
+  const rankCls = /maitre|officier/.test(norm(p.rank)) ? ' r1' : '';
+  const tagList = [
+    lvl ? `<span class="tag${lvl >= 60 ? ' yes' : ''}">Niv. ${escapeHtml(lvl)}</span>` : '',
+    p.rank ? `<span class="tag${rankCls}">${escapeHtml(p.rank)}</span>` : '',
+    f ? `<span class="tag fiche">Fiche</span>` : '',
+    f && f.ilvl ? `<span class="tag">iLvl ${escapeHtml(f.ilvl)}</span>` : '',
+  ].join('');
+  const tags = (tagList ? `<div class="r-tags">${tagList}</div>` : '') + (p.rerolls ? `<div class="r-rerolls">Rerolls : ${escapeHtml(p.rerolls)}</div>` : '');
   return `
     <div class="r-card${click}" style="${ccStyle(p)}">
       ${iconImg(p, 'wowicon')}
@@ -952,7 +1027,7 @@ function playerCard(p){
 }
 
 function renderRosterGrid(){
-  document.getElementById('roster-filters').innerHTML = ROSTER_FILTERS.map(([k, label]) =>
+  document.getElementById('roster-filters').innerHTML = ROSTER_FILTERS.filter(([k]) => k === 'all' || filterPlayers(k).length).map(([k, label]) =>
     `<button class="${k === rosterFilter ? 'active' : ''}" onclick="switchRosterFilter('${k}')">${label} (${filterPlayers(k).length})</button>`
   ).join('');
 
@@ -1009,7 +1084,10 @@ const SLOT_LABELS = { 1:'Tête', 2:'Cou', 3:'Épaules', 15:'Dos', 5:'Torse', 4:'
 const QUALITY = ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000', '#e6cc80', '#00ccff'];
 const RACES = { Human:'Humain', Dwarf:'Nain', NightElf:'Elfe de la nuit', Gnome:'Gnome', Orc:'Orc', Scourge:'Mort-vivant', Undead:'Mort-vivant', Tauren:'Tauren', Troll:'Troll' };
 
-function ficheOf(name){ return FICHES[norm(name)] || null; }
+function ficheOf(name){
+  const n = norm(name);
+  return FICHES[n] || FICHES[n.split(' ')[0]] || Object.values(FICHES).find(f => norm(f.name).split(' ')[0] === n.split(' ')[0]) || null;
+}
 
 async function loadFiches(){
   try{
@@ -1027,7 +1105,7 @@ async function loadFiches(){
 // Joueurs qui ont envoyé une fiche mais ne sont pas (encore) dans le Sheet du roster
 function rosterWithFiches(){
   const extra = Object.values(FICHES)
-    .filter(f => !ROSTER.some(p => norm(p.name) === norm(f.name)))
+    .filter(f => !ROSTER.some(p => ficheOf(p.name) === f))
     .map(f => {
       const ck = CLASS_FILE[f.class] || null;
       const rk = ['mage', 'demoniste', 'chasseur'].includes(ck) ? 'ranged' : 'melee';
