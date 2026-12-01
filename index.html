@@ -485,6 +485,77 @@ footer{
   .fi-gear .slot{width:74px;}
 }
 
+/* ---- PAGE JOUEUR (#joueur/Nom) ---- */
+main.wide{max-width:1120px;}
+.pj-back{background:none; border:none; color:var(--text-dim); font-size:0.88rem; cursor:pointer; padding:24px 0 6px;}
+.pj-back:hover{color:var(--gold-bright);}
+.pj-head{display:flex; gap:18px; align-items:center; flex-wrap:wrap; padding:10px 0 18px;}
+.pj-head .wowicon{width:72px; height:72px; border-radius:50%; border-width:3px;}
+.pj-id{flex:1; min-width:220px;}
+.pj-id h2{font-size:2.3rem; color:var(--cc); line-height:1.05; text-transform:uppercase; letter-spacing:0.04em;}
+.pj-id p{color:var(--text-dim); font-size:0.92rem; margin-top:4px;}
+.pj-role{display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-size:0.78rem; padding:3px 10px 3px 4px; border-radius:20px; border:1px solid var(--line); color:var(--text);}
+.pj-role img{width:20px; height:20px; border-radius:50%;}
+.pj-actions{display:flex; gap:8px; flex-wrap:wrap;}
+.pj-btn{display:inline-block; padding:10px 16px; border:1px solid var(--line); border-radius:4px; background:var(--panel); color:var(--text); font-size:0.78rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; text-decoration:none; cursor:pointer; font-family:'Inter';}
+.pj-btn:hover{border-color:var(--gold); color:var(--gold-bright);}
+.pj-facts{display:flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:6px; background:var(--panel); margin-bottom:18px;}
+.pj-fact{padding:10px 18px; border-right:1px solid var(--line);}
+.pj-fact:last-child{border-right:none;}
+.pj-fact span{display:block; font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim);}
+.pj-fact b{font-size:0.95rem; font-weight:600;}
+.pj-doll{display:grid; grid-template-columns:1fr 250px 1fr; gap:18px; background:linear-gradient(180deg, rgba(201,162,39,0.05), transparent 40%), var(--panel); border:1px solid var(--line); border-top:2px solid var(--gold); border-radius:6px; padding:18px;}
+.pj-col{display:flex; flex-direction:column; gap:8px; min-width:0;}
+.pj-bottom{grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; border-top:1px solid var(--line); padding-top:14px;}
+.pj-slot{display:flex; gap:10px; align-items:center; min-width:0; min-height:46px;}
+.pj-col.right .pj-slot{flex-direction:row-reverse; text-align:right;}
+.pj-ico{width:42px; height:42px; flex-shrink:0; border-radius:5px; border:2px solid var(--qc, var(--line)); background:var(--void) center/cover no-repeat; box-shadow:0 0 0 1px #000;}
+.pj-ico.empty{border-style:dashed; opacity:0.45;}
+.pj-txt{min-width:0;}
+.pj-txt a, .pj-txt .nm{display:block; font-size:0.86rem; font-weight:600; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pj-txt a:hover{text-decoration:underline;}
+.pj-txt small{display:block; font-size:0.72rem; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pj-txt small.ok{color:#91c875;} .pj-txt small.no{color:#c46a5a;}
+.pj-center{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding:10px; border-left:1px solid var(--line); border-right:1px solid var(--line);}
+.pj-center .wowicon{width:92px; height:92px; border-radius:50%; border-width:3px; margin-bottom:8px; opacity:0.9;}
+.pj-center .lbl{font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-dim);}
+.pj-center .big{font-family:'Cinzel', Georgia, serif; font-size:3rem; line-height:1; color:var(--text);}
+.pj-center .big.heal{font-size:1.6rem; color:#91c875;}
+.pj-center .spec{color:var(--gold-bright); font-size:0.88rem;}
+.pj-center p{font-size:0.74rem; color:var(--text-dim); max-width:220px;}
+.pj-grid2{display:grid; grid-template-columns:1fr; gap:18px; margin-top:18px;}
+.pj-box{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:16px 18px;}
+.pj-box h3{font-size:1.05rem; color:var(--gold-bright); display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+.pj-box h3 a{margin-left:auto; font-family:'Inter'; font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); text-decoration:none;}
+.pj-box h3 a:hover{color:var(--gold-bright);}
+.pj-trees{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px;}
+.pj-tree{border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--void);}
+.pj-tree-head{display:flex; justify-content:space-between; align-items:baseline; padding:8px 12px; border-bottom:1px solid var(--line); background:var(--panel-2);}
+.pj-tree-head b{font-family:'Cinzel', Georgia, serif; font-size:0.95rem;}
+.pj-tree-head span{font-family:'Cinzel', Georgia, serif; font-size:1.2rem; color:var(--gold-bright);}
+.pj-tree.main .pj-tree-head{background:linear-gradient(90deg, rgba(201,162,39,0.18), var(--panel-2));}
+.pj-tgrid{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; padding:12px; background:linear-gradient(rgba(12,16,21,0.78), rgba(12,16,21,0.9)), var(--bg) center/cover;}
+.pj-tal{position:relative; aspect-ratio:1; max-width:44px; justify-self:center; width:100%;}
+.pj-tal a{display:block; width:100%; height:100%; border-radius:5px; border:2px solid #3a4452; background:#000 center/cover no-repeat; filter:grayscale(1) brightness(0.45);}
+.pj-tal.on a{border-color:#5fbf4a; filter:none;}
+.pj-tal.max a{border-color:var(--gold);}
+.pj-tal i{position:absolute; right:-6px; bottom:-6px; min-width:18px; padding:0 3px; font-style:normal; font-size:0.66rem; font-weight:700; line-height:16px; text-align:center; border-radius:8px; background:#0c1015; border:1px solid #3a4452; color:var(--text-dim);}
+.pj-tal.on i{color:#91c875; border-color:#5fbf4a;}
+.pj-tal.max i{color:var(--gold-bright); border-color:var(--gold);}
+.pj-profs{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 24px;}
+@media (max-width:860px){
+  .pj-doll{grid-template-columns:1fr 1fr;}
+  .pj-center{grid-column:1 / -1; order:-1; border:none; border-bottom:1px solid var(--line); padding-bottom:16px;}
+  .pj-col.right .pj-slot{flex-direction:row; text-align:left;}
+  .pj-trees{grid-template-columns:1fr;}
+  .pj-tgrid{max-width:300px; margin:0 auto;}
+}
+@media (max-width:560px){
+  .pj-doll, .pj-bottom, .pj-profs{grid-template-columns:1fr;}
+  .pj-id h2{font-size:1.7rem;}
+  .pj-fact{flex:1 1 45%; border-right:none; border-bottom:1px solid var(--line);}
+}
+
 /* ---- MÉTIERS : qui peut me le craft ---- */
 .mt-search input{width:100%; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:14px 16px; font-size:1rem;}
 .mt-search input:focus{outline:none; border-color:var(--gold);}
@@ -745,6 +816,9 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
     <div id="roster-grid"></div>
   </section>
 
+  <!-- PAGE JOUEUR -->
+  <section id="view-joueur" class="view" aria-live="polite"></section>
+
   <!-- RAID -->
   <section id="view-raid" class="view">
     <div class="page-head">
@@ -808,9 +882,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
 
 </main>
 
-<div class="fi-overlay" id="fi-overlay" onclick="if(event.target===this)closeFiche()">
-  <div class="fi-modal" id="fi-modal" role="dialog" aria-modal="true" aria-labelledby="fi-title"></div>
-</div>
+
 
 <footer>Guilde Aegis — World of Warcraft : WoW Forever</footer>
 
@@ -822,7 +894,9 @@ function goTo(view){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+view).classList.add('active');
   document.getElementById('nav-home').classList.toggle('active', view==='home');
-  document.getElementById('nav-roster').classList.toggle('active', view==='roster');
+  document.getElementById('nav-roster').classList.toggle('active', view==='roster' || view==='joueur');
+  document.querySelector('main').classList.toggle('wide', view==='joueur');
+  if(view!=='joueur' && /^#joueur\//.test(location.hash)) history.pushState(null, '', location.pathname + location.search);
   document.getElementById('nav-raid').classList.toggle('active', view==='raid');
   document.getElementById('nav-metiers').classList.toggle('active', view==='metiers');
   document.getElementById('nav-outils').classList.toggle('active', view==='outils');
@@ -1241,6 +1315,7 @@ async function syncRosterFromSheet(){
       ROSTER = parsed.players;
       rosterLive = true;
       if(document.getElementById('view-roster').classList.contains('active')) renderRoster();
+      if(document.getElementById('view-joueur').classList.contains('active')) pjRoute();
       return;
     }catch(e){ console.warn('Synchro Google Sheet impossible (' + url.split('/').slice(-1)[0].slice(0, 30) + ') :', e.message); }
   }
@@ -1394,46 +1469,202 @@ function filterRecipes(input){
   input.nextElementSibling.querySelectorAll('li').forEach(li => { li.hidden = q && !li.dataset.n.includes(q); });
 }
 
-let fiLastFocus = null;
-function openFiche(key){
-  const f = FICHES[key];
-  if(!f) return;
-  const p = rosterWithFiches().find(x => norm(x.name) === key) || {};
+// ---------- Page joueur (#joueur/Nom) : équipement, DPS simulé (WowSims), talents, métiers ----------
+const PJ_LEFT = [1, 2, 3, 15, 5, 9], PJ_RIGHT = [10, 6, 7, 8, 11, 12, 13, 14], PJ_BOTTOM = [16, 17, 18];
+const PJ_ENCHANTABLE = new Set([1, 3, 15, 5, 9, 10, 7, 8, 16]);
+const PJ_SLOT_ORDER = [1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18];
+const PJ_DATA = {};          // talents.json, enchants.json, sims.json
+const PJ_ITEMS = {};         // id → { icon, name, q } (Wowhead)
+const CLASS_EN = { guerrier:'warrior', paladin:'paladin', chasseur:'hunter', voleur:'rogue', pretre:'priest', chaman:'shaman', mage:'mage', demoniste:'warlock', druide:'druid' };
+
+function pjLoad(name){
+  if(!PJ_DATA[name]) PJ_DATA[name] = fetch(`data/${name}.json?v=${name === 'sims' ? Date.now() : '1'}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  return PJ_DATA[name];
+}
+
+function pjItem(id){
+  if(!PJ_ITEMS[id]) PJ_ITEMS[id] = fetch(`https://nether.wowhead.com/forever/fr/tooltip/item/${id}`).then(r => r.json()).catch(() => ({}));
+  return PJ_ITEMS[id];
+}
+
+// La page WowSims de la spé du joueur, d'après le roster (un soigneur reste soigneur, même en stuff DPS)
+function pjSimPage(ck, rk, spec){
+  const s = norm(spec);
+  switch(ck){
+    case 'paladin': return rk === 'heal' ? 'paladin/holy' : rk === 'tank' ? 'paladin/protection' : 'paladin/retribution';
+    case 'pretre': return rk === 'heal' ? 'priest/healer' : 'priest/dps';
+    case 'druide': return rk === 'heal' ? 'druid/restoration' : rk === 'tank' ? 'druid/feralbear' : (rk === 'ranged' || /equi/.test(s)) ? 'druid/balance' : 'druid/feralcat';
+    case 'chaman': return rk === 'heal' ? 'shaman/restoration' : (rk === 'ranged' || /elem/.test(s)) ? 'shaman/elemental' : 'shaman/enhancement';
+    case 'guerrier': return rk === 'tank' ? 'warrior/protection' : 'warrior/dps';
+    default: return ck && CLASS_EN[ck] ? CLASS_EN[ck] + '/dps' : null;
+  }
+}
+
+// Lien WowSims : IndividualSimSettings { player { equipment, talents_string } } en protobuf, zlib, base64
+async function pjSimLink(f, page){
+  const varint = n => { const o = []; n = Number(n); while(n > 127){ o.push((n & 127) | 128); n = Math.floor(n / 128); } o.push(n); return o; };
+  const lenField = (k, bytes) => [...varint(k * 8 + 2), ...varint(bytes.length), ...bytes];
+  const intField = (k, v) => v ? [...varint(k * 8), ...varint(v)] : [];
+  const bySlot = {};
+  (f.gear || []).forEach(g => { bySlot[g.s] = g; });
+  const items = PJ_SLOT_ORDER.flatMap(s => { const g = bySlot[s] || {}; return lenField(1, [...intField(1, g.id), ...intField(2, g.rs), ...intField(3, g.e)]); });
+  const talents = f.talents && f.talents.s;
+  const player = [...lenField(3, items), ...(talents ? lenField(39, [...new TextEncoder().encode(talents)]) : [])];
+  const base = `https://www.wowsims.com/forever/${page}/`;
+  try{
+    const stream = new Blob([new Uint8Array(lenField(3, player))]).stream().pipeThrough(new CompressionStream('deflate'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return `${base}?i=${talents ? 'gt' : 'g'}#${btoa(bin)}`;
+  }catch(e){ return base; }
+}
+
+function pjSlot(g, slot, ench){
+  const label = SLOT_LABELS[slot] || '';
+  if(!g) return `<div class="pj-slot"><div class="pj-ico empty"></div><div class="pj-txt"><span class="nm" style="color:var(--text-dim)">${label}</span><small>Vide</small></div></div>`;
+  const col = QUALITY[g.q] || 'var(--text)';
+  const wh = `item=${encodeURIComponent(g.id)}${g.e ? '&ench=' + encodeURIComponent(g.e) : ''}${g.rs ? '&rand=' + encodeURIComponent(g.rs) : ''}`;
+  let sub = '';
+  if(g.e) sub = `<small class="ok">${escapeHtml((ench && ench[g.e]) || 'Enchanté')}</small>`;
+  else if(PJ_ENCHANTABLE.has(slot)) sub = `<small class="no">Sans enchantement</small>`;
+  else sub = `<small>${escapeHtml(label)}${g.l ? ' · ' + escapeHtml(g.l) : ''}</small>`;
+  return `<div class="pj-slot" title="${escapeHtml(label)}">
+    <a class="pj-ico" data-item="${escapeHtml(g.id)}" style="--qc:${col}" href="${WOWHEAD}item=${encodeURIComponent(g.id)}" target="_blank" rel="noopener" data-wowhead="${wh}" aria-label="${escapeHtml(g.n || '')}"></a>
+    <div class="pj-txt"><a href="${WOWHEAD}item=${encodeURIComponent(g.id)}" target="_blank" rel="noopener" style="color:${col}" data-wowhead="${wh}">${escapeHtml(g.n || ('Objet ' + g.id))}</a>${sub}</div>
+  </div>`;
+}
+
+function pjTalents(f, ck, data){
+  const t = f.talents || {};
+  const trees = data && CLASS_EN[ck] ? data[CLASS_EN[ck]] : null;
+  if(!t.s || !trees){
+    const old = Array.isArray(t.trees) && t.trees.length ? `<div class="pj-profs">${t.trees.map(x => fiBar(x.n || '?', +x.p || 0, 51)).join('')}</div>` : '';
+    return old + `<p class="fi-empty">Talents détaillés pas encore envoyés : installe la dernière version de l'addon <a href="addon/AegisRoster.zip" download style="color:var(--gold-bright)">AegisRoster</a> (1.6) puis refais <code>/aegis fiche</code>.</p>`;
+  }
+  const parts = t.s.split('-');
+  const pts = trees.map((_, i) => [...(parts[i] || '')].reduce((n, d) => n + (+d || 0), 0));
+  const main = pts.indexOf(Math.max(...pts));
+  return `<div class="pj-trees">${trees.map((tree, i) => {
+    const ranks = parts[i] || '';
+    const rows = Math.max(...tree.t.map(x => x[0])) + 1;
+    const cells = tree.t.map((x, j) => {
+      const [row, colIdx, max, spell, name, icon] = x;
+      const r = +ranks[j] || 0;
+      const cls = r >= max ? ' on max' : r > 0 ? ' on' : '';
+      return `<div class="pj-tal${cls}" style="grid-row:${row + 1};grid-column:${colIdx + 1}" title="${escapeHtml(name)} (${r}/${max})">
+        <a href="${WOWHEAD}spell=${spell}" target="_blank" rel="noopener" data-wowhead="spell=${spell}" style="background-image:url(https://wow.zamimg.com/images/wow/icons/medium/${encodeURIComponent(icon)}.jpg)" aria-label="${escapeHtml(name)} ${r}/${max}"></a><i>${r}/${max}</i></div>`;
+    }).join('');
+    return `<div class="pj-tree${i === main ? ' main' : ''}"><div class="pj-tree-head"><b>${escapeHtml(tree.n)}</b><span>${pts[i]}</span></div>
+      <div class="pj-tgrid" style="grid-template-rows:repeat(${rows}, auto);--bg:url('${escapeHtml(tree.bg)}')">${cells}</div></div>`;
+  }).join('')}</div>`;
+}
+
+function pjSimCard(f, p, sims){
+  const rk = p.rk;
+  const s = sims && sims.players ? sims.players[norm(f.name)] : null;
+  if(rk === 'heal') return `<span class="lbl">Rôle en raid</span><div class="big heal">Soigneur</div>
+    <div class="spec">${escapeHtml(p.specLabel || 'Soins')}</div><p>Pas de DPS simulé pour un soigneur, quel que soit l'équipement porté.</p>`;
+  if(s && s.dps){
+    const when = s.at ? new Date(s.at) : null;
+    return `<span class="lbl">DPS simulé</span><div class="big">${Math.round(s.dps).toLocaleString('fr-FR')}</div>
+      <div class="spec">${escapeHtml(s.spec || '')}</div>
+      <p>Simulation WowSims de la spé, ${(s.iterations || 3000).toLocaleString('fr-FR')} combats${s.talents === 'défaut' ? ', talents par défaut de la spé' : ''}.</p>
+      ${when && !isNaN(when) ? `<p>Simulé le ${when.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.${s.stale ? ' Nouvelle simulation en attente.' : ''}</p>` : ''}`;
+  }
+  if(s && s.heal) return `<span class="lbl">DPS simulé</span><div class="big heal">—</div><p>Talents de soins (${escapeHtml(s.spec)}) : pas de DPS simulé.</p>`;
+  return `<span class="lbl">DPS simulé</span><div class="big" style="color:var(--text-dim)">—</div><p>${s && s.error ? 'La dernière simulation a échoué, nouvel essai au prochain passage.' : 'Simulation en attente : elles tournent automatiquement toutes les 6 heures.'}</p>`;
+}
+
+async function renderJoueur(name){
+  const view = document.getElementById('view-joueur');
+  const f = ficheOf(name);
+  if(!f){
+    view.innerHTML = `<button class="pj-back" onclick="goTo('roster')">← Roster</button>
+      <div class="leaderboard-empty" style="margin-top:20px">${fichesLoaded ? `Pas de fiche pour « ${escapeHtml(name)} ».` : 'Chargement de la fiche…'}</div>`;
+    return;
+  }
+  const [talentData, enchants, sims] = await Promise.all([pjLoad('talents'), pjLoad('enchants'), pjLoad('sims')]);
+  const p = rosterWithFiches().find(x => ficheOf(x.name) === f) || {};
   const ck = p.ck || CLASS_FILE[f.class] || null;
   const c = CLASSES[ck];
-  const pp = { ck, name: f.name };
-  const modal = document.getElementById('fi-modal');
-  modal.style.cssText = ck ? `--cc:${c.color}` : '--cc:#8f9aa8';
+  const rk = p.rk || 'melee';
+  const page = pjSimPage(ck, rk, p.specLabel);
+  const gear = {};
+  (Array.isArray(f.gear) ? f.gear : []).forEach(g => { gear[g.s] = g; });
   const upd = f.updated ? new Date(f.updated) : (f.ts ? new Date(f.ts * 1000) : null);
-  const sub = [f.level ? 'Niveau ' + f.level : '', RACES[f.race] || f.race || '', c ? c.label : f.class, f.guild ? '‹' + f.guild + '›' : ''].filter(Boolean).join(' · ');
-  modal.innerHTML = `
-    <div class="fi-head">
-      ${iconImg(pp, 'wowicon')}
-      <div><h3 id="fi-title">${escapeHtml(f.name)}</h3><p>${escapeHtml(sub)}</p>
-        ${upd && !isNaN(upd) ? `<p>Mis à jour le ${upd.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}</div>
-      ${f.ilvl ? `<div class="fi-ilvl"><b>${escapeHtml(f.ilvl)}</b><span>niveau d'objet</span></div>` : ''}
-      <button type="button" class="fi-close" onclick="closeFiche()" aria-label="Fermer">✕</button>
-    </div>
-    <div class="fi-body">
-      <div class="fi-sec"><h4>Équipement</h4>${fiGear(f)}</div>
-      <div>
-        <div class="fi-sec"><h4>Talents</h4>${fiTalents(f)}</div>
-        <div class="fi-sec"><h4>Métiers</h4>${fiProfessions(f)}</div>
+  const roleName = { tank: 'Tank', heal: 'Soigneur', melee: 'DPS mêlée', ranged: 'DPS distance', none: 'Rôle à définir' }[rk] || '';
+  const sub = [c ? c.label : f.class, p.specLabel, f.level ? 'niveau ' + f.level : '', RACES[f.race] || f.race || ''].filter(Boolean).join(' · ');
+  const nbEnch = [...PJ_ENCHANTABLE].filter(s => gear[s]).length, enchOk = [...PJ_ENCHANTABLE].filter(s => gear[s] && gear[s].e).length;
+  view.style.cssText = ck ? `--cc:${c.color}` : '--cc:#8f9aa8';
+  view.innerHTML = `
+    <button class="pj-back" onclick="goTo('roster')">← Roster</button>
+    <div class="pj-head">
+      ${iconImg({ ck }, 'wowicon')}
+      <div class="pj-id">
+        <h2>${escapeHtml(f.name)}</h2>
+        <p>${escapeHtml(sub)}${f.guild ? ' · ‹' + escapeHtml(f.guild) + '›' : ''}</p>
+        <span class="pj-role">${roleIcon(rk)}${escapeHtml(roleName)}${p.rank ? ' · ' + escapeHtml(p.rank) : ''}</span>
       </div>
+      <div class="pj-actions">
+        ${page ? `<a class="pj-btn" id="pj-sims" href="https://www.wowsims.com/forever/${page}/" target="_blank" rel="noopener">Ouvrir dans WowSims</a>` : ''}
+        <button type="button" class="pj-btn" onclick="pjCopyLink(this)">Copier le lien</button>
+      </div>
+    </div>
+    <div class="pj-facts">
+      ${f.ilvl ? `<div class="pj-fact"><span>Niveau d'objet</span><b>${escapeHtml(f.ilvl)}</b></div>` : ''}
+      <div class="pj-fact"><span>Enchantements</span><b>${enchOk} / ${nbEnch}</b></div>
+      <div class="pj-fact"><span>Métiers</span><b>${(f.profs || []).filter(x => (+x.m || 0) > 75 || (+x.r || 0) > 75).map(x => escapeHtml(x.n)).slice(0, 2).join(', ') || '—'}</b></div>
+      ${upd && !isNaN(upd) ? `<div class="pj-fact"><span>Fiche mise à jour</span><b>${upd.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</b></div>` : ''}
+    </div>
+    <div class="pj-doll">
+      <div class="pj-col left">${PJ_LEFT.map(s => pjSlot(gear[s], s, enchants)).join('')}</div>
+      <div class="pj-center">${iconImg({ ck }, 'wowicon')}${pjSimCard(f, p, sims)}</div>
+      <div class="pj-col right">${PJ_RIGHT.map(s => pjSlot(gear[s], s, enchants)).join('')}</div>
+      <div class="pj-bottom">${PJ_BOTTOM.map(s => pjSlot(gear[s], s, enchants)).join('')}</div>
+    </div>
+    <div class="pj-grid2">
+      <div class="pj-box"><h3>Talents${f.talents && f.talents.s ? ` <a href="#" id="pj-talcalc" target="_blank" rel="noopener">Ouvrir dans WowSims</a>` : ''}</h3>${pjTalents(f, ck, talentData)}</div>
+      <div class="pj-box"><h3>Métiers</h3>${fiProfessions(f)}</div>
     </div>`;
-  fiLastFocus = document.activeElement;
-  document.getElementById('fi-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
-  modal.querySelector('.fi-close').focus();
+
+  // Icônes des objets (Wowhead) et liens WowSims
+  view.querySelectorAll('.pj-ico[data-item]').forEach(el => {
+    pjItem(el.dataset.item).then(it => { if(it && it.icon) el.style.backgroundImage = `url(https://wow.zamimg.com/images/wow/icons/large/${encodeURIComponent(it.icon)}.jpg)`; });
+  });
+  if(page){
+    const url = await pjSimLink(f, page);
+    const a = document.getElementById('pj-sims'); if(a) a.href = url;
+    const b = document.getElementById('pj-talcalc');
+    if(b) b.href = url;
+  }
   if(window.$WowheadPower && $WowheadPower.refreshLinks) try{ $WowheadPower.refreshLinks(); }catch(e){}
 }
 
-function closeFiche(){
-  document.getElementById('fi-overlay').classList.remove('open');
-  document.body.style.overflow = '';
-  if(fiLastFocus) fiLastFocus.focus();
+function pjCopyLink(btn){
+  const url = location.href;
+  const done = () => { btn.textContent = 'Lien copié ✔'; setTimeout(() => { btn.textContent = 'Copier le lien'; }, 2000); };
+  if(navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('Lien de la fiche :', url));
+  else prompt('Lien de la fiche :', url);
 }
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('fi-overlay').classList.contains('open')) closeFiche(); });
+
+function openFiche(key){
+  const f = FICHES[key];
+  if(!f) return;
+  location.hash = 'joueur/' + encodeURIComponent(f.name);
+}
+
+function pjRoute(){
+  const m = location.hash.match(/^#joueur\/(.+)$/);
+  if(!m){
+    if(document.getElementById('view-joueur').classList.contains('active')) goTo('roster');
+    return;
+  }
+  let name = m[1];
+  try{ name = decodeURIComponent(name); }catch(e){}
+  goTo('joueur');
+  renderJoueur(name);
+}
+window.addEventListener('hashchange', pjRoute);
 
 
 
@@ -2899,10 +3130,10 @@ async function renderProfil(){
     ${quizBoardHtml(board, pseudo)}`;
 }
 
-goTo('home');
+if(/^#joueur\//.test(location.hash)) pjRoute(); else goTo('home');
 initCountdown();
 syncRosterFromSheet();
-loadFiches();
+loadFiches().then(() => { if(/^#joueur\//.test(location.hash)) pjRoute(); });
 </script>
 <script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
 <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
