@@ -1,0 +1,16 @@
+{
+ "updated": "2026-12-01T09:32:39.752Z",
+ "iterations": 3000,
+ "players": {
+  "amasty": {
+   "name": "Amasty",
+   "spec": "Vindicte",
+   "page": "paladin/retribution",
+   "talents": "défaut",
+   "dps": 562.3,
+   "sig": "aad9eeba00f6773b",
+   "iterations": 3000,
+   "at": "2026-12-01T09:32:39.684Z"
+  }
+ }
+}
