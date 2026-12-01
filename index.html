@@ -1569,10 +1569,10 @@ function pjSimCard(f, p, sims){
     return `<span class="lbl">DPS simulé</span><div class="big">${Math.round(s.dps).toLocaleString('fr-FR')}</div>
       <div class="spec">${escapeHtml(s.spec || '')}</div>
       <p>Simulation WowSims de la spé, ${(s.iterations || 3000).toLocaleString('fr-FR')} combats${s.talents === 'défaut' ? ', talents par défaut de la spé' : ''}.</p>
-      ${when && !isNaN(when) ? `<p>Simulé le ${when.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.${s.stale ? ' Nouvelle simulation en attente.' : ''}</p>` : ''}`;
+      ${when && !isNaN(when) ? `<p>Simulé le ${when.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.${s.stale ? ' Équipement modifié depuis.' : ''}</p>` : ''}`;
   }
   if(s && s.heal) return `<span class="lbl">DPS simulé</span><div class="big heal">—</div><p>Talents de soins (${escapeHtml(s.spec)}) : pas de DPS simulé.</p>`;
-  return `<span class="lbl">DPS simulé</span><div class="big" style="color:var(--text-dim)">—</div><p>${s && s.error ? 'La dernière simulation a échoué, nouvel essai au prochain passage.' : 'Simulation en attente : elles tournent automatiquement toutes les 6 heures.'}</p>`;
+  return `<span class="lbl">DPS simulé</span><div class="big" style="color:var(--text-dim)">—</div><p>${s && s.error ? 'La dernière simulation a échoué.' : 'Pas encore simulé : utilise « Ouvrir dans WowSims » pour lancer la simulation avec cet équipement.'}</p>`;
 }
 
 async function renderJoueur(name){
