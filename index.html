@@ -817,7 +817,25 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
 // Colle ici l'URL de ton Web App Google Apps Script
 const API_URL = 'https://script.google.com/macros/s/AKfycbyFe1fWZWUEHXMmHNxQ1DUXxVfXT_wuRUJh3Ik2OmQJIwdQy04J74_bYsa5JHW9MZxH/exec';
 
-function goTo(view){
+// ---------- Pages : chaque vue a sa propre adresse (/roster/, /raid/…) ----------
+// Chaque dossier (roster/, raid/…) contient une petite page qui renvoie ici avec ?p=… ; l'adresse propre est remise ensuite.
+const VIEW_SLUGS = { home:'', actus:'actus', roster:'roster', raid:'raid', metiers:'metiers', outils:'outils', polls:'sondages', profil:'profil' };
+const VIEW_TITLES = { actus:'Actus', roster:'Roster', raid:'Raid', metiers:'Métiers', outils:'Outils', polls:'Sondages', profil:'Profil' };
+const SITE_BASE = (() => {
+  const slugs = Object.values(VIEW_SLUGS).filter(Boolean).join('|');
+  return location.pathname.replace(/index\.html$/, '').replace(new RegExp('/(?:' + slugs + ')/?$'), '/').replace(/\/?$/, '/');
+})();
+function viewUrl(view){ return SITE_BASE + (VIEW_SLUGS[view] ? VIEW_SLUGS[view] + '/' : ''); }
+function viewFromLocation(){
+  const slug = (new URLSearchParams(location.search).get('p') || location.pathname.slice(SITE_BASE.length)).replace(/^\/+|\/+$/g, '');
+  return Object.keys(VIEW_SLUGS).find(v => VIEW_SLUGS[v] === slug) || 'home';
+}
+
+function goTo(view, fromHistory){
+  if(!fromHistory && location.pathname !== viewUrl(view)){
+    try{ history.pushState({ view }, '', viewUrl(view)); }catch(e){}
+  }
+  document.title = VIEW_TITLES[view] ? VIEW_TITLES[view] + ' — Guilde Aegis' : 'Guilde Aegis';
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+view).classList.add('active');
   document.getElementById('nav-home').classList.toggle('active', view==='home');
@@ -2898,7 +2916,17 @@ async function renderProfil(){
     ${quizBoardHtml(board, pseudo)}`;
 }
 
-goTo('home');
+(function initRoute(){
+  const view = viewFromLocation();
+  try{ history.replaceState({ view }, '', viewUrl(view) + location.hash); }catch(e){}
+  // Liens vers des fichiers du site (ex. addon/…) : toujours depuis la racine, quelle que soit la page
+  document.querySelectorAll('a[href^="addon/"]').forEach(a => a.setAttribute('href', SITE_BASE + a.getAttribute('href')));
+  goTo(view, true);
+})();
+window.addEventListener('popstate', () => {
+  const view = viewFromLocation();
+  if(!document.getElementById('view-' + view).classList.contains('active')) goTo(view, true);
+});
 initCountdown();
 syncRosterFromSheet();
 loadFiches();
