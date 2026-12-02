@@ -727,12 +727,11 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
       <summary>📜 Ajouter ou mettre à jour ma fiche</summary>
       <div class="fi-import-body">
         <ol>
-          <li>Télécharge l'addon <a href="addon/AegisRoster.zip" download>AegisRoster</a> et décompresse-le dans le dossier <code>Interface\AddOns</code> de WoW Forever (dans le dossier d'installation de World of Warcraft).</li>
-          <li>En jeu, ouvre une fois la fenêtre de chacun de tes métiers pour que l'addon lise tes recettes.</li>
-          <li>Tape <code>/aegis fiche</code>, copie le code avec Ctrl+C et colle-le ci-dessous.</li>
-          <li><b>Officiers :</b> <code>/aegis fiches maj</code> puis <code>/aegis fiches</code> donnent d'un coup les fiches de tous les joueurs connectés qui ont l'addon : colle tout ici.</li>
+          <li>Télécharge l'addon <a href="addon/GuildeAegis.zip" download>Guilde Aegis</a> et décompresse-le dans le dossier <code>Interface\AddOns</code> de WoW Forever (dans le dossier d'installation de World of Warcraft) : tu dois obtenir un dossier <code>GuildeAegis</code>.</li>
+          <li>En jeu, mets ton équipement et ouvre une fois la fenêtre de chacun de tes métiers pour que l'addon lise tes recettes.</li>
+          <li>Tape <code>/ga fiche</code> (ou <code>/ga</code> → onglet Export → « Code pour le site Aegis »), copie le code avec Ctrl+C et colle-le ci-dessous.</li>
         </ol>
-        <textarea id="fi-code" placeholder="AEGIS1:…" spellcheck="false" aria-label="Code de ta fiche (/aegis fiche)"></textarea>
+        <textarea id="fi-code" placeholder="AEGIS1:…" spellcheck="false" aria-label="Code de ta fiche (/ga fiche)"></textarea>
         <div class="fi-row">
           <button type="button" class="vote-btn" id="fi-send" onclick="sendFiche()">Envoyer ma fiche</button>
           <span class="fi-msg" id="fi-msg" role="status"></span>
@@ -766,7 +765,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
     <div class="mt-views" id="mt-views"></div>
     <div class="cat-tabs" id="mt-profs" style="margin:14px 0 20px;"></div>
     <div id="mt-results"></div>
-    <p class="mt-note">Les données viennent des fiches envoyées avec l'addon AegisRoster (/aegis fiche, onglet Roster). Ta recette n'apparaît pas ? Ouvre la fenêtre du métier en jeu, puis renvoie ton code <code>/aegis fiche</code>.</p>
+    <p class="mt-note">Les données viennent des fiches envoyées avec l'addon Guilde Aegis (/ga fiche, onglet Roster). Ta recette n'apparaît pas ? Ouvre la fenêtre du métier en jeu, puis renvoie ton code <code>/ga fiche</code>.</p>
   </section>
 
   <!-- OUTILS -->
@@ -1248,7 +1247,7 @@ async function syncRosterFromSheet(){
 }
 
 
-// ---------- Fiches joueurs (addon AegisRoster, /aegis fiche → Apps Script → onglet « Fiches ») ----------
+// ---------- Fiches joueurs (addon Guilde Aegis, /ga fiche → Apps Script → onglet « Fiches ») ----------
 // Application web « Fiches Aegis » (projet Apps Script rattaché au Google Sheet du roster)
 const FICHES_API_URL = 'https://script.google.com/macros/s/AKfycbwdancAJmlgj02di9IZP6_Fsn3fw5zE2Kti6hjyoi19Na9w2e7UP0pelgM4fYYzpX7R/exec';
 let FICHES = {};            // nom normalisé → fiche
@@ -1291,8 +1290,8 @@ function rosterWithFiches(){
 
 function decodeAegisCode(code){
   const raw = code.trim().replace(/\s+/g, '');
-  if(raw.startsWith('AEGIS1|')) throw new Error("ce code est l'export du roster ou du groupe (/aegis) : il se colle dans l'onglet Import du Google Sheet. Pour ta fiche, tape /aegis fiche en jeu.");
-  if(!raw.startsWith('AEGIS1:')) throw new Error("ce n'est pas un code de fiche (il commence par AEGIS1: et s'obtient avec /aegis fiche).");
+  if(raw.startsWith('AEGIS1|')) throw new Error("ce code vient de l'ancien addon AegisRoster. Installe l'addon Guilde Aegis et tape /ga fiche en jeu.");
+  if(!raw.startsWith('AEGIS1:')) throw new Error("ce n'est pas un code de fiche (il commence par AEGIS1: et s'obtient avec /ga fiche).");
   const bin = atob(raw.slice(7));
   const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
   const data = JSON.parse(new TextDecoder().decode(bytes));
@@ -1305,7 +1304,7 @@ async function sendFiche(){
   const btn = document.getElementById('fi-send');
   const box = document.getElementById('fi-code');
   msg.className = 'fi-msg'; msg.textContent = '';
-  // Un ou plusieurs codes (/aegis fiches donne une fiche par ligne)
+  // Un ou plusieurs codes (un par ligne)
   const parts = box.value.split(/\s+/).filter(Boolean);
   const codes = []; let firstErr = null;
   parts.forEach(pc => { try{ codes.push(decodeAegisCode(pc)); }catch(e){ firstErr = firstErr || e; } });
@@ -1384,7 +1383,7 @@ function fiProfessions(f){
       </details>`;
     }).join('')}</div>`;
   } else if(profs.length){
-    html += `<p class="fi-empty" style="margin-top:8px">Recettes non envoyées : ouvre la fenêtre de tes métiers en jeu avant <code>/aegis fiche</code>.</p>`;
+    html += `<p class="fi-empty" style="margin-top:8px">Recettes non envoyées : ouvre la fenêtre de tes métiers en jeu avant <code>/ga fiche</code>.</p>`;
   }
   return html;
 }
@@ -1673,7 +1672,7 @@ function renderMtPlayers(){
     </div>`;
   }).join('');
   return (cards ? `<div class="mt-players">${cards}</div>` : `<div class="leaderboard-empty">Personne n'a encore envoyé de fiche avec ce métier.</div>`)
-    + (mtProf === 'all' && without.length ? `<p class="mt-note"><b>Sans fiche (${without.length})</b> : ${without.map(escapeHtml).join(', ')}. Il leur suffit de taper <code>/aegis fiche</code> en jeu et de coller le code dans l'onglet Roster.</p>` : '');
+    + (mtProf === 'all' && without.length ? `<p class="mt-note"><b>Sans fiche (${without.length})</b> : ${without.map(escapeHtml).join(', ')}. Il leur suffit d'installer l'addon Guilde Aegis, de taper <code>/ga fiche</code> en jeu et de coller le code dans l'onglet Roster.</p>` : '');
 }
 
 function renderMetiersResults(){
