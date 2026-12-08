@@ -559,6 +559,29 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
 .ot-wh:hover{color:var(--gold-bright); border-color:var(--gold);}
 .ot-steps .tag{font-weight:500;}
 
+
+/* ---- RAID : prochains raids (compo Raid-Helper) ---- */
+.rc-wrap{margin-bottom:34px;}
+.rc-title{font-family:'Cinzel', Georgia, serif; font-size:1.15rem; color:var(--gold-bright); margin:0 0 12px;}
+.rc-event{background:linear-gradient(180deg, rgba(255,255,255,0.025), transparent 60%), var(--panel); border:1px solid var(--line); border-top:2px solid var(--gold); border-radius:8px; padding:16px 18px; margin-bottom:16px;}
+.rc-head{display:flex; gap:12px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px;}
+.rc-head b{display:block; font-family:'Marcellus', 'Cinzel', Georgia, serif; font-weight:400; font-size:1.35rem; color:#f1ece0;}
+.rc-head span{font-size:0.86rem; color:var(--text-dim);}
+.rc-head a{color:var(--gold-bright); font-size:0.84rem; white-space:nowrap;}
+.rc-desc{font-size:0.84rem; color:#d9b24a; margin-bottom:8px;}
+.rc-roles{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 14px;}
+.rc-groups{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px;}
+.rc-group{border:1px solid var(--line); border-radius:6px; background:rgba(0,0,0,0.15); padding:8px 10px;}
+.rc-group h4{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); font-weight:500; margin-bottom:6px;}
+.rc-slot{display:flex; align-items:center; gap:8px; padding:3px 0 3px 8px; border-left:3px solid var(--cc); margin-bottom:4px;}
+.rc-slot img{width:22px; height:22px; border-radius:3px; flex-shrink:0;}
+.rc-slot div{min-width:0; line-height:1.2;}
+.rc-slot b{display:block; font-weight:500; color:var(--cc); font-size:0.9rem; overflow-wrap:anywhere;}
+.rc-slot span{display:block; font-size:0.72rem; color:var(--text-dim);}
+.rc-extra{margin-top:12px; font-size:0.84rem; color:var(--text-dim);}
+.rc-extra b{color:var(--text); font-weight:500;}
+.rc-empty{font-size:0.88rem; color:var(--text-dim); padding:6px 0;}
+
 /* ---- RAID (Warcraft Logs) ---- */
 .rd-list{display:flex; flex-direction:column; gap:10px;}
 .rd-item{display:flex; gap:16px; align-items:center; width:100%; text-align:left; font:inherit; color:var(--text); cursor:pointer;
@@ -748,8 +771,9 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
   <section id="view-raid" class="view">
     <div class="page-head">
       <h2>Raid</h2>
-      <p>Les raids de la guilde d'après Warcraft Logs : boss tués, classement, MVP et morts.</p>
+      <p>Les prochains raids et leur compo (Raid-Helper), puis les raids passés d'après Warcraft Logs : boss tués, classement, MVP et morts.</p>
     </div>
+    <div id="rd-comps" class="rc-wrap"></div>
     <div id="rd-content"></div>
   </section>
 
@@ -848,7 +872,7 @@ function goTo(view, fromHistory){
   if(view==='actus') renderActus();
   if(view==='roster') renderRoster();
   if(view==='metiers') renderMetiers();
-  if(view==='raid') renderRaids();
+  if(view==='raid'){ renderRaidComps(); renderRaids(); }
   if(view==='outils') renderOutils();
   if(view==='polls') openPollsTab();
   if(view==='profil') renderProfil();
@@ -1464,6 +1488,119 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.ge
 
 
 
+// ---------- Raid : prochains raids et compo (Raid-Helper, API publique) ----------
+// ➜ Chaque semaine : remplacer les numéros ci-dessous par ceux des nouveaux événements Raid-Helper
+//   (le numéro à la fin du lien raid-helper.xyz/raidplan/… ou du lien de l'événement sur Discord).
+const RAID_HELPER_EVENTS = [
+  '1577079772385640571',  // Raid du jeudi 10 décembre
+  '1577079870230372373',  // Raid du dimanche 13 décembre
+];
+const RH_API = 'https://raid-helper.dev/api';
+const RH_CLASS = { Warrior:'guerrier', Paladin:'paladin', Hunter:'chasseur', Rogue:'voleur', Priest:'pretre', Shaman:'chaman', Mage:'mage', Warlock:'demoniste', Druid:'druide' };
+// spé Raid-Helper → [classe, spé affichée, rôle]
+const RH_SPEC = {
+  Protection:['guerrier','Protection','tank'], Protection1:['paladin','Protection','tank'], Guardian:['druide','Farouche (Ours)','tank'],
+  Arms:['guerrier','Armes','melee'], Fury:['guerrier','Fureur','melee'],
+  Holy1:['paladin','Sacré','heal'], Retribution:['paladin','Vindicte','melee'],
+  Beastmastery:['chasseur','Maîtrise des bêtes','ranged'], Marksmanship:['chasseur','Précision','ranged'], Survival:['chasseur','Survie','ranged'],
+  Assassination:['voleur','Assassinat','melee'], Combat:['voleur','Combat','melee'], Subtlety:['voleur','Finesse','melee'],
+  Discipline:['pretre','Discipline','heal'], Holy:['pretre','Sacré','heal'], Shadow:['pretre','Ombre','ranged'], Smite:['pretre','Châtiment','ranged'],
+  Elemental:['chaman','Élémentaire','ranged'], Enhancement:['chaman','Amélioration','melee'], Restoration1:['chaman','Restauration','heal'],
+  Arcane:['mage','Arcanes','ranged'], Fire:['mage','Feu','ranged'], Frost:['mage','Givre','ranged'],
+  Affliction:['demoniste','Affliction','ranged'], Demonology:['demoniste','Démonologie','ranged'], Destruction:['demoniste','Destruction','ranged'],
+  Balance:['druide','Équilibre','ranged'], Feral:['druide','Farouche','melee'], Restoration:['druide','Restauration','heal'],
+};
+const RH_ROLE_LABEL = { tank:'Tanks', heal:'Soigneurs', melee:'DPS Mêlée', ranged:'DPS Distance' };
+
+function rhInfo(className, specName){
+  const sp = RH_SPEC[specName];
+  if(sp && (className === 'Tank' || RH_CLASS[className] === sp[0] || !RH_CLASS[className])) return { ck: sp[0], spec: sp[1], rk: sp[2] };
+  const ck = RH_CLASS[className] || null;
+  return { ck, spec: String(specName || '').replace(/\d+$/, ''), rk: className === 'Tank' ? 'tank' : 'melee' };
+}
+
+async function rhGet(path){
+  const res = await fetchWithTimeout(`${RH_API}/${path}`, 15000);
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+const RAID_COMPS = {};   // id → { ev, plan } (gardé pendant la visite)
+
+function rcDate(ev){
+  const d = new Date(ev.startTime * 1000);
+  const day = d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Paris' });
+  const h = d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris' }).replace(':', 'h');
+  return day.charAt(0).toUpperCase() + day.slice(1) + ' · ' + h;
+}
+
+function rcEventHtml(id, ev, plan){
+  const slots = (plan && plan.slots || []).filter(s => s.name);
+  const inComp = new Set(slots.map(s => s.userId));
+  const signups = ev.signUps || [];
+  const special = ['Absence', 'Tentative', 'Late', 'Bench'];
+  const others = signups.filter(s => !special.includes(s.className) && !inComp.has(s.userId));
+  const absents = signups.filter(s => s.className === 'Absence');
+  const unsure = signups.filter(s => ['Tentative', 'Late'].includes(s.className));
+  const list = arr => arr.map(s => escapeHtml(s.name)).join(', ');
+
+  let body;
+  if(slots.length){
+    const infos = slots.map(s => ({ s, i: rhInfo(s.className, s.specName) }));
+    const roles = Object.keys(RH_ROLE_LABEL).map(rk => `<span class="tag">${RH_ROLE_LABEL[rk]} ${infos.filter(x => x.i.rk === rk).length}</span>`).join('');
+    const groups = (plan.groups && plan.groups.length ? plan.groups : [...new Set(slots.map(s => s.groupNumber))].sort((a, b) => a - b).map(n => ({ name: 'Groupe ' + n, position: n })))
+      .slice().sort((a, b) => a.position - b.position)
+      .map(g => {
+        const members = infos.filter(x => x.s.groupNumber === g.position).sort((a, b) => a.s.slotNumber - b.s.slotNumber);
+        if(!members.length) return '';
+        return `<div class="rc-group"><h4>${escapeHtml(String(g.name).replace(/^Group\b/, 'Groupe'))}</h4>${members.map(({ s, i }) => {
+          const c = CLASSES[i.ck];
+          return `<div class="rc-slot" style="--cc:${c ? c.color : '#8f9aa8'}">${c ? `<img src="${ICON_DATA.classes[i.ck]}" alt="${escapeHtml(c.label)}">` : ''}<div><b>${escapeHtml(s.name)}</b><span>${escapeHtml(i.spec)}</span></div></div>`;
+        }).join('')}</div>`;
+      }).join('');
+    body = `<div class="rc-roles"><span class="tag yes">${slots.length} joueurs</span>${roles}</div><div class="rc-groups">${groups}</div>`;
+  } else {
+    body = `<div class="rc-empty">La compo n'est pas encore faite. ${signups.length - absents.length} inscrits pour l'instant.</div>`;
+  }
+  const extra = [
+    slots.length && others.length ? `<div><b>Inscrits hors compo (${others.length})</b> : ${list(others)}</div>` : '',
+    !slots.length && others.length ? `<div><b>Inscrits (${others.length})</b> : ${list(others)}</div>` : '',
+    unsure.length ? `<div><b>Incertains (${unsure.length})</b> : ${list(unsure)}</div>` : '',
+    absents.length ? `<div><b>Absents (${absents.length})</b> : ${list(absents)}</div>` : '',
+  ].join('');
+  return `<div class="rc-event">
+    <div class="rc-head"><div><b>${escapeHtml(ev.displayTitle || ev.title || 'Raid')}</b><span>${escapeHtml(rcDate(ev))}${ev.leaderName ? ' · lead ' + escapeHtml(ev.leaderName) : ''}</span></div>
+      <a href="https://raid-helper.xyz/raidplan/${encodeURIComponent(id)}" target="_blank" rel="noopener">Voir sur Raid-Helper →</a></div>
+    ${ev.description ? `<div class="rc-desc">${escapeHtml(ev.description)}</div>` : ''}
+    ${body}
+    ${extra ? `<div class="rc-extra">${extra}</div>` : ''}
+  </div>`;
+}
+
+async function renderRaidComps(){
+  const el = document.getElementById('rd-comps');
+  if(!el || !RAID_HELPER_EVENTS.length){ if(el) el.innerHTML = ''; return; }
+  if(!RAID_HELPER_EVENTS.every(id => RAID_COMPS[id])) el.innerHTML = `<h3 class="rc-title">Prochains raids</h3><div class="leaderboard-empty">Chargement des compos…</div>`;
+  await Promise.all(RAID_HELPER_EVENTS.map(async id => {
+    if(RAID_COMPS[id]) return;
+    try{
+      const [ev, plan] = await Promise.all([rhGet(`v4/events/${id}`), rhGet(`raidplan/${id}`).catch(() => null)]);
+      RAID_COMPS[id] = { ev, plan };
+    }catch(e){ console.warn('Raid-Helper ' + id + ' :', e.message); RAID_COMPS[id] = { error: true }; }
+  }));
+  const now = Date.now() / 1000;
+  const shown = RAID_HELPER_EVENTS
+    .map(id => ({ id, ...RAID_COMPS[id] }))
+    .filter(x => x.ev && x.ev.startTime && x.ev.startTime + 6 * 3600 > now)   // le raid reste affiché jusqu'à 6 h après son début
+    .sort((a, b) => a.ev.startTime - b.ev.startTime);
+  const failed = RAID_HELPER_EVENTS.some(id => RAID_COMPS[id].error);
+  if(!shown.length){
+    el.innerHTML = failed ? `<h3 class="rc-title">Prochains raids</h3><div class="leaderboard-empty">Impossible de lire Raid-Helper pour l'instant.</div>` : '';
+    return;
+  }
+  el.innerHTML = `<h3 class="rc-title">Prochains raids</h3>` + shown.map(x => rcEventHtml(x.id, x.ev, x.plan)).join('');
+}
+
 // ---------- Raid : rapports Warcraft Logs (via l'Apps Script, actions « raids » et « raid ») ----------
 let RAIDS = null;            // liste
 const RAID_CACHE = {};       // code → détail
@@ -1535,10 +1672,11 @@ async function renderRaids(){
 
 function openRaid(code){
   raidCurrent = code; raidBossFilter = 'all';
+  document.getElementById('rd-comps').style.display = 'none';
   renderRaidDetail(code);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function closeRaid(){ raidCurrent = null; renderRaids(); }
+function closeRaid(){ raidCurrent = null; document.getElementById('rd-comps').style.display = ''; renderRaids(); }
 function setRaidBoss(b){ raidBossFilter = b; renderRaidDetail(raidCurrent); }
 
 async function renderRaidDetail(code){
