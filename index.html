@@ -705,6 +705,15 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
 .an-gear a{font-weight:600; text-decoration:none;} .an-gear a:hover{text-decoration:underline;}
 .an-gear span{display:block; font-size:0.74rem; color:#e07a7a;}
 .an-abicon{width:18px; height:18px; border-radius:3px; vertical-align:-4px; margin-right:6px;}
+.an-cons{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:16px;}
+.an-cbox{border:1px solid var(--line); border-left:3px solid #e0b04a; border-radius:6px; padding:10px 12px; background:rgba(0,0,0,0.18);}
+.an-cbox.bad{border-left-color:#e07a7a; background:rgba(138,50,50,0.14);}
+.an-cbox h5{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text); font-weight:600; margin-bottom:8px;}
+.an-cbox h5 b{font-family:'Cinzel', Georgia, serif; font-size:1.3rem; color:#e0b04a;} .an-cbox.bad h5 b{color:#e07a7a;}
+.an-cbox p{font-size:0.74rem; color:var(--text-dim); margin-bottom:6px;}
+.an-clist{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:0.82rem;}
+.an-clist small{color:var(--text-dim); margin-left:4px;}
+@media (max-width:900px){ .an-cons{grid-template-columns:1fr;} }
 .an-sub{font-size:0.88rem; color:var(--text-dim); margin-bottom:10px;} .an-sub b{color:var(--text); margin-right:6px;}
 .an-causes{min-width:640px;}
 .an-causes small{display:inline; margin-left:0;}
@@ -1956,7 +1965,7 @@ async function renderAnalyse(fresh){
     <div class="an-tabs" role="tablist">
       <button type="button" role="tab" class="an-tab${anTab === 'players' ? ' active' : ''}" onclick="anSetTab('players')">
         <span>Joueurs</span><b style="color:${anScoreColor(scoreAvg)}">${scoreAvg == null ? '—' : scoreAvg.toFixed(1).replace('.', ',') + ' / 10'}</b>
-        <small>note de prépa moy. · ${under5} sous 5 · ${toFix} pièce${toFix > 1 ? 's' : ''} à enchanter</small></button>
+        <small>note de prépa moy. · ${players.filter(p => p.flask != null && !p.flask && !p.elixir).length} sans flacon ni élixir · ${toFix} pièce${toFix > 1 ? 's' : ''} à enchanter</small></button>
       <button type="button" role="tab" class="an-tab${anTab === 'deaths' ? ' active' : ''}" onclick="anSetTab('deaths')">
         <span>Ce qui tue le raid</span><b style="color:${deaths.length ? '#e07a7a' : '#91c875'}">${deaths.length} mort${deaths.length > 1 ? 's' : ''}</b>
         <small>${causes[0] ? escapeHtml(causes[0].ab) + ' ×' + causes[0].n : 'Aucune mort'}</small></button>
@@ -1965,6 +1974,21 @@ async function renderAnalyse(fresh){
         <small>cooldowns et morts à la seconde</small></button>
     </div>
     <div class="an-panel">${panel}</div>`;
+}
+
+function anConsHtml(players){
+  const P = players.filter(p => p.flask != null);
+  if(!P.length) return '';
+  const pct = v => Math.round((v || 0) * 100) + '%';
+  const none = P.filter(p => !p.flask && !p.elixir);
+  const noFlask = P.filter(p => p.flask < 1 && !none.includes(p)).sort((a, b) => a.flask - b.flask);
+  const noElix = P.filter(p => !p.elixir && !none.includes(p));
+  const list = (arr, extra) => arr.length ? `<div class="an-clist">${arr.map(p => `<span>${anPlayer(p.name, p.cls, 16)}${extra ? extra(p) : ''}</span>`).join('')}</div>` : '<p>Personne. Bravo !</p>';
+  return `<div class="an-cons">
+    <div class="an-cbox bad"><h5>Ni flacon ni élixir <b>${none.length}</b></h5><p>Aucun flacon ni élixir au début d'aucun pull.</p>${list(none)}</div>
+    <div class="an-cbox"><h5>Sans flacon <b>${noFlask.length}</b></h5><p>% des pulls commencés avec un flacon.</p>${list(noFlask, p => `<small>${pct(p.flask)}</small>`)}</div>
+    <div class="an-cbox"><h5>Sans élixir <b>${noElix.length}</b></h5><p>Aucun élixir au début des pulls (mais un flacon).</p>${list(noElix)}</div>
+  </div>`;
 }
 
 function anPlayersHtml(players, r){
@@ -2019,7 +2043,7 @@ function anPlayersHtml(players, r){
       <td class="num"><b class="rd-note" style="color:${anScoreColor(p.score)}">${p.score == null ? '—' : String(p.score).replace('.', ',')}</b></td>
     </tr>${detail}`;
   }).join('');
-  return `<div class="rd-table-wrap"><table class="rd-table an-table">
+  return anConsHtml(players) + `<div class="rd-table-wrap"><table class="rd-table an-table">
     <thead><tr><th></th>${th('name', 'Joueur')}${th('role', 'Rôle')}${th('ilvl', 'iLvl', 'num')}${th('pulls', 'Pulls', 'num')}${th('parseAvg', 'Parse moy.', 'num', 'Moyenne des centiles Warcraft Logs sur les boss tués')}${th('parseBest', 'Best', 'num')}${th('dpshps', 'DPS / HPS', 'num')}${th('defN', 'Défensifs', 'num')}${th('offN', 'Offensifs', 'num')}${th('ints', 'Interrupts', 'num')}${th('disp', 'Dispels', 'num')}${th('ench', 'Enchant.')}${th('flask', 'Flacon', 'num', 'Pulls commencés avec un flacon')}${th('elixir', 'Élixirs', 'num', 'Deux élixirs par pull = 100 %')}${th('food', 'Food', 'num', 'Pulls commencés « Bien nourri »')}${th('potions', 'Potions', 'num')}${th('deaths', 'Morts', 'num')}${th('score', 'Prépa', 'num', 'Note sur 10 : flacon, élixirs, nourriture, enchantements et potions')}</tr></thead>
     <tbody>${body}</tbody></table></div>
     <p class="ot-note">Clique sur un joueur pour le détail. Consommables lus au début de chaque pull ; un emplacement compte comme « à enchanter » quand au moins 30 % du raid l'enchante.</p>`;
