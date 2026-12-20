@@ -675,7 +675,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
 .an-tab.active{background:var(--panel); border-top-color:var(--gold);}
 .an-panel{background:var(--panel); border:1px solid var(--line); border-radius:0 0 8px 8px; padding:16px;}
 .an-panel .rd-table-wrap{background:transparent;}
-.an-table{min-width:1180px; font-size:0.84rem;}
+.an-table{min-width:1240px; font-size:0.84rem;}
 .an-table th{padding:8px 5px; white-space:nowrap; letter-spacing:0.02em; font-size:0.7rem;}
 .an-table th button{background:none; border:none; color:inherit; font:inherit; text-transform:inherit; letter-spacing:inherit; cursor:pointer; padding:0;}
 .an-table th.sorted{color:var(--gold-bright);}
@@ -714,6 +714,16 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
 .an-clist{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:0.82rem;}
 .an-clist small{color:var(--text-dim); margin-left:4px;}
 @media (max-width:900px){ .an-cons{grid-template-columns:1fr;} }
+.an-box.wide{grid-column:span 2;}
+.an-cybtns{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
+.an-cybtn{background:var(--gold); color:#1a1408; border:none; border-radius:5px; padding:4px 10px; font:inherit; font-size:0.78rem; font-weight:600; cursor:pointer;}
+.an-cybtn:hover{background:var(--gold-bright);}
+.an-cyv{font-size:0.8rem; margin:6px 0;}
+.an-cy{width:100%; border-collapse:collapse; font-size:0.78rem; margin-top:4px;}
+.an-cy th{text-align:left; color:var(--text-dim); font-weight:500; font-size:0.7rem; padding:2px 4px;}
+.an-cy td{padding:3px 4px; border-top:1px solid rgba(42,52,65,0.6);}
+.an-cy .num{text-align:right; font-variant-numeric:tabular-nums;}
+@media (max-width:700px){ .an-box.wide{grid-column:auto;} }
 .an-sub{font-size:0.88rem; color:var(--text-dim); margin-bottom:10px;} .an-sub b{color:var(--text); margin-right:6px;}
 .an-causes{min-width:640px;}
 .an-causes small{display:inline; margin-left:0;}
@@ -1991,6 +2001,77 @@ function anConsHtml(players){
   </div>`;
 }
 
+// Cooldowns suivis : [recharge en s, classe, 1 = sort de base compté même s'il n'a jamais été lancé]
+const AN_CDS = {
+  'Rapid Fire': [300, 'HUNTER', 1], 'Tir rapide': [300, 'HUNTER'], 'Bestial Wrath': [120, 'HUNTER'], 'Courroux bestial': [120, 'HUNTER'],
+  'Recklessness': [1800, 'WARRIOR', 1], 'Témérité': [1800, 'WARRIOR'], 'Death Wish': [180, 'WARRIOR'], 'Souhait mortel': [180, 'WARRIOR'],
+  'Bloodrage': [60, 'WARRIOR', 1], 'Rage sanguinaire': [60, 'WARRIOR'], 'Sweeping Strikes': [30, 'WARRIOR'], 'Attaques circulaires': [30, 'WARRIOR'],
+  'Shield Wall': [1800, 'WARRIOR'], 'Mur protecteur': [1800, 'WARRIOR'], 'Last Stand': [600, 'WARRIOR'], 'Dernier rempart': [600, 'WARRIOR'],
+  'Arcane Power': [180, 'MAGE'], 'Pouvoir des arcanes': [180, 'MAGE'], 'Presence of Mind': [180, 'MAGE'], 'Présence spirituelle': [180, 'MAGE'], 'Combustion': [180, 'MAGE'],
+  'Innervate': [360, 'DRUID', 1], 'Innervation': [360, 'DRUID'], 'Barkskin': [60, 'DRUID'], 'Écorce': [60, 'DRUID'],
+  "Nature's Swiftness": [180, ''], 'Rapidité de la nature': [180, ''],
+  'Mana Tide Totem': [300, 'SHAMAN'], 'Totem de vague de mana': [300, 'SHAMAN'], 'Elemental Mastery': [180, 'SHAMAN'], 'Maîtrise élémentaire': [180, 'SHAMAN'],
+  'Inner Focus': [180, 'PRIEST'], 'Focalisation intérieure': [180, 'PRIEST'], 'Power Infusion': [180, 'PRIEST'], 'Infusion de puissance': [180, 'PRIEST'],
+  'Adrenaline Rush': [300, 'ROGUE'], "Poussée d'adrénaline": [300, 'ROGUE'], 'Blade Flurry': [120, 'ROGUE'], 'Déluge de lames': [120, 'ROGUE'],
+  'Cold Blood': [180, 'ROGUE'], 'Sang-froid': [180, 'ROGUE'], 'Evasion': [300, 'ROGUE'], 'Évasion': [300, 'ROGUE'],
+  'Divine Favor': [120, 'PALADIN'], 'Faveur divine': [120, 'PALADIN'], 'Divine Shield': [300, 'PALADIN'], 'Bouclier divin': [300, 'PALADIN'],
+  'Berserking': [180, ''], 'Berserker': [180, ''], 'Blood Fury': [120, ''], 'Fureur sanguinaire': [120, ''],
+};
+// Utilisés / possibles : un cooldown peut être lancé au pull puis à chaque recharge
+function anCdStats(p, r){
+  const pres = p.pres || r.ids || [];
+  const fights = (r.fights || []).filter(f => pres.includes(f.id));
+  const rows = [];
+  let offU = 0, offP = 0;
+  Object.keys(AN_CDS).forEach(s => {
+    const [cd, cls, base] = AN_CDS[s];
+    const kind = (p.def && p.def[s]) ? 'def' : 'off';
+    const u = (p.def && p.def[s]) || (p.off && p.off[s]) || 0;
+    if(!u && !(base && cls === p.cls)) return;
+    const poss = fights.reduce((n, f) => n + Math.floor(f.dur / 1000 / cd) + 1, 0);
+    rows.push({ s, u, poss, kind });
+    if(kind === 'off'){ offU += Math.min(u, poss); offP += poss; }
+  });
+  return { rows: rows.sort((a, b) => b.poss - a.poss), offU, offP };
+}
+const anRatioColor = v => v == null ? 'var(--text-dim)' : v >= 0.8 ? '#91c875' : v >= 0.5 ? '#e0b04a' : '#e07a7a';
+const anActCell = v => v == null ? '<span class="an-dim">—</span>' : `<span style="color:${v >= 0.9 ? '#91c875' : v >= 0.75 ? '#e0b04a' : '#e07a7a'}">${Math.round(v * 100)}%</span>`;
+
+// Cycle : comparaison au top 3 de la spé sur un kill (action « cycle », à la demande)
+const AN_CY = {};
+async function anCycle(fid, name){
+  const k = anCode + '|' + fid + '|' + name;
+  if(AN_CY[k] && AN_CY[k] !== 'loading' && !AN_CY[k].error) return;
+  AN_CY[k] = 'loading'; renderAnalyse();
+  try{
+    const res = await fetchWithTimeout(`${RAIDS_API_URL || API_URL}?action=cycle&code=${encodeURIComponent(anCode)}&fight=${encodeURIComponent(fid)}&name=${encodeURIComponent(name)}`, 90000);
+    const d = await res.json();
+    AN_CY[k] = (!d || d.ok === false || d.error) ? { error: (d && d.error) || 'réponse inattendue' } : d;
+  }catch(e){ AN_CY[k] = { error: e.message }; }
+  renderAnalyse();
+}
+function anCyHtml(d){
+  if(d === 'loading') return '<p class="an-dim">Comparaison en cours… (10 à 20 secondes)</p>';
+  if(d.error) return `<p class="an-red">${escapeHtml(d.error)}</p>`;
+  const tops = d.tops || [];
+  if(!tops.length) return '<p class="an-dim">Warcraft Logs n\'a pas encore de classement pour cette spé sur ce boss.</p>';
+  const avg = f => tops.reduce((a, t) => a + (f(t) || 0), 0) / tops.length;
+  const names = new Set([...Object.keys(d.me.cpm || {}), ...tops.flatMap(t => Object.keys(t.cpm || {}))]);
+  const rows = [...names].map(s => ({ s, me: (d.me.cpm || {})[s] || 0, top: avg(t => (t.cpm || {})[s]) }))
+    .filter(x => x.top >= 0.15 || x.me >= 0.15).sort((a, b) => b.top - a.top || b.me - a.me).slice(0, 16);
+  const ratio = x => x.top ? x.me / x.top : null;
+  const col = x => { const v = ratio(x); return v == null ? 'var(--text-dim)' : v >= 0.85 ? '#91c875' : v >= 0.6 ? '#e0b04a' : '#e07a7a'; };
+  const weak = rows.filter(x => x.top >= 0.5 && ratio(x) < 0.6);
+  const topAct = avg(t => t.act);
+  const pc = v => v == null ? '—' : Math.round(v * 100) + ' %';
+  return `<p class="an-dim">${escapeHtml(d.boss)} · comparé à ${tops.map(t => `${escapeHtml(t.name)} (${fmtNum(t.amount)})`).join(', ')}</p>
+    <p class="an-cyv">Actif : <b style="color:${anRatioColor(d.me.act != null && topAct ? d.me.act / topAct : null)}">${pc(d.me.act)}</b> <span class="an-dim">(top ${pc(topAct)})</span>
+      · ${weak.length ? `<b class="an-red">${weak.length} sort${weak.length > 1 ? 's' : ''} nettement sous le top</b> : ${weak.map(x => escapeHtml(x.s)).join(', ')}` : '<b style="color:#91c875">cycle proche du top</b>'}</p>
+    <table class="an-cy"><thead><tr><th>Sort (lancers / min)</th><th class="num">Lui</th><th class="num">Top</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td>${anAbIcon((d.icons || {})[x.s])}${escapeHtml(x.s)}</td><td class="num"><b style="color:${col(x)}">${x.me.toFixed(1).replace('.', ',')}</b></td><td class="num">${x.top.toFixed(1).replace('.', ',')}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
 function anPlayersHtml(players, r){
   const sortVal = (p, k) => k === 'dpshps' ? (p.role === 'heal' ? p.hps : p.dps) : k === 'ench' ? -(p.missing || []).length : p[k];
   const rows = players.slice().sort((a, b) => {
@@ -2006,20 +2087,25 @@ function anPlayersHtml(players, r){
     const miss = p.missing || [];
     const ench = !p.enchSlots ? '<span class="an-dim">—</span>' : miss.length ? `<span class="an-tags">${miss.slice(0, 2).map(m => `<i>${escapeHtml(m.slot)}</i>`).join('')}${miss.length > 2 ? `<i>+${miss.length - 2}</i>` : ''}</span>` : '<span class="an-ok">✓</span>';
     const pDeaths = (r.deaths || []).filter(x => x.who === p.name);
+    const cd = anCdStats(p, r);
+    const kills = (r.fights || []).filter(f => f.kill && (p.pres || r.ids || []).includes(f.id));
     const fightName = id => { const f = (r.fights || []).find(x => x.id === id); return f ? `${f.name} #${f.tryNum}` : ''; };
-    const detail = open ? `<tr class="an-detail"><td colspan="19"><div class="an-boxes">
+    const detail = open ? `<tr class="an-detail"><td colspan="20"><div class="an-boxes">
       <div class="an-box"><h5>Équipement <em>${miss.length ? miss.length + ' à enchanter' : ''}</em></h5>
         ${miss.length ? `<ul class="an-gear">${miss.map(m => `<li><a href="${anItemUrl(m.id)}" target="_blank" rel="noopener" style="color:${QUALITY[m.q] || 'var(--text)'}">${escapeHtml(m.slot)}${m.ilvl ? ' · iLvl ' + m.ilvl : ''}</a><span>sans enchantement · ${escapeHtml(m.others)} joueurs l'enchantent ici</span></li>`).join('')}</ul>`
           : `<p class="an-dim">${p.enchSlots ? 'Tout est enchanté.' : 'Équipement non lu dans ce log.'}</p>`}</div>
-      <div class="an-box"><h5>Défensifs <em>${p.defN || 0} utilisé${p.defN > 1 ? 's' : ''}</em></h5>${p.defN ? `<ul class="an-kv">${list(p.def)}</ul>` : '<p class="an-dim">Aucun cooldown défensif suivi utilisé.</p>'}
+      <div class="an-box"><h5>Cooldowns <em>utilisés / possibles</em></h5>${cd.rows.length ? `<ul class="an-kv">${cd.rows.map(x => `<li><span>${escapeHtml(x.s)}${x.kind === 'def' ? ' <small class="an-dim">déf.</small>' : ''}</span><b style="color:${anRatioColor(x.poss ? x.u / x.poss : null)}">${x.u}/${x.poss}</b></li>`).join('')}</ul>` : '<p class="an-dim">Aucun cooldown suivi pour cette classe.</p>'}
         ${p.hs ? `<p class="an-dim">Pierres de soins : ${p.hs}</p>` : ''}</div>
-      <div class="an-box"><h5>Offensifs <em>${p.offN || 0} utilisé${p.offN > 1 ? 's' : ''}</em></h5>${p.offN ? `<ul class="an-kv">${list(p.off)}</ul>` : '<p class="an-dim">Aucun cooldown offensif suivi utilisé.</p>'}</div>
+      <div class="an-box"><h5>Debuffs <em>uptime</em></h5>${Object.keys(p.debuffs || {}).length ? `<ul class="an-kv">${Object.entries(p.debuffs).sort((a, b) => b[1] - a[1]).map(([n, v]) => `<li><span>${escapeHtml(n)}</span><b style="color:${anRatioColor(v)}">${Math.round(v * 100)}%</b></li>`).join('')}</ul>` : '<p class="an-dim">Aucun debuff suivi posé sur les ennemis.</p>'}
+        <p class="an-dim">Part du combat où son debuff était actif sur la cible principale.</p></div>
       <div class="an-box"><h5>Consommables <em>au début des pulls</em></h5>
         <h6>Flacon ${anPct(p.flask)}</h6><ul class="an-kv">${consList(p.cons && p.cons.flask, p.pulls)}</ul>
         <h6>Élixirs ${anPct(p.elixir)}</h6><ul class="an-kv">${consList(p.cons && p.cons.elixir, p.pulls)}</ul>
         <h6>Nourriture ${anPct(p.food)}</h6><ul class="an-kv">${consList(p.cons && p.cons.food, p.pulls)}</ul>
         <h6>Potions <b>${p.potions || 0}</b></h6></div>
       <div class="an-box"><h5>Morts <em>${pDeaths.length}</em></h5>${pDeaths.length ? `<ul class="an-kv">${pDeaths.map(x => `<li><span>${escapeHtml(fightName(x.f))} · ${fmtClock(x.t)}</span><b class="an-red">${escapeHtml(x.ab || 'Cause inconnue')}</b></li>`).join('')}</ul>` : '<p class="an-dim">Aucune mort.</p>'}</div>
+      <div class="an-box wide"><h5>Cycle <em>vs top 3 de la spé</em></h5>${kills.length ? `<div class="an-cybtns">${kills.map(f => `<button type="button" class="an-cybtn" data-f="${f.id}" data-n="${escapeHtml(p.name)}" onclick="anCycle(+this.dataset.f, this.dataset.n)">${escapeHtml(f.name)}${kills.length > 1 ? ' #' + f.tryNum : ''}</button>`).join('')}</div>` : '<p class="an-dim">Pas de boss tué avec ce joueur dans cette sélection : la comparaison se fait sur un kill.</p>'}
+        ${kills.map(f => AN_CY[anCode + '|' + f.id + '|' + p.name]).filter(Boolean).map(anCyHtml).join('')}</div>
     </div></td></tr>` : '';
     return `<tr class="an-row${open ? ' open' : ''}" data-n="${escapeHtml(p.name)}" onclick="anToggle(this.dataset.n)">
       <td class="an-caret">${open ? '▾' : '▸'}</td>
@@ -2030,8 +2116,9 @@ function anPlayersHtml(players, r){
       <td class="num"><b style="color:${noteColor(p.parseAvg)}">${p.parseAvg ?? '—'}</b></td>
       <td class="num"><b style="color:${noteColor(p.parseBest)}">${p.parseBest ?? '—'}</b></td>
       <td class="num">${fmtNum(p.role === 'heal' ? p.hps : p.dps)}${p.role === 'heal' ? ' <small class="an-dim">hps</small>' : ''}</td>
+      <td class="num">${anActCell(p.act)}</td>
       <td class="num">${p.defN || '<span class="an-dim">—</span>'}</td>
-      <td class="num">${p.offN || '<span class="an-dim">—</span>'}</td>
+      <td class="num">${(() => { const c = anCdStats(p, r); return c.offP ? `<span style="color:${anRatioColor(c.offU / c.offP)}">${c.offU}/${c.offP}</span>` : (p.offN || '<span class="an-dim">—</span>'); })()}</td>
       <td class="num">${p.ints || 0}</td>
       <td class="num">${p.disp || 0}</td>
       <td>${ench}</td>
@@ -2044,7 +2131,7 @@ function anPlayersHtml(players, r){
     </tr>${detail}`;
   }).join('');
   return anConsHtml(players) + `<div class="rd-table-wrap"><table class="rd-table an-table">
-    <thead><tr><th></th>${th('name', 'Joueur')}${th('role', 'Rôle')}${th('ilvl', 'iLvl', 'num')}${th('pulls', 'Pulls', 'num')}${th('parseAvg', 'Parse moy.', 'num', 'Moyenne des centiles Warcraft Logs sur les boss tués')}${th('parseBest', 'Best', 'num')}${th('dpshps', 'DPS / HPS', 'num')}${th('defN', 'Défensifs', 'num')}${th('offN', 'Offensifs', 'num')}${th('ints', 'Interrupts', 'num')}${th('disp', 'Dispels', 'num')}${th('ench', 'Enchant.')}${th('flask', 'Flacon', 'num', 'Pulls commencés avec un flacon')}${th('elixir', 'Élixirs', 'num', 'Deux élixirs par pull = 100 %')}${th('food', 'Food', 'num', 'Pulls commencés « Bien nourri »')}${th('potions', 'Potions', 'num')}${th('deaths', 'Morts', 'num')}${th('score', 'Prépa', 'num', 'Note sur 10 : flacon, élixirs, nourriture, enchantements et potions')}</tr></thead>
+    <thead><tr><th></th>${th('name', 'Joueur')}${th('role', 'Rôle')}${th('ilvl', 'iLvl', 'num')}${th('pulls', 'Pulls', 'num')}${th('parseAvg', 'Parse moy.', 'num', 'Moyenne des centiles Warcraft Logs sur les boss tués')}${th('parseBest', 'Best', 'num')}${th('dpshps', 'DPS / HPS', 'num')}${th('act', 'Actif', 'num', 'Part du combat passée à lancer des sorts ou à taper (temps mort = le reste)')}${th('defN', 'Défensifs', 'num')}${th('offN', 'Offensifs', 'num', 'Cooldowns offensifs utilisés / possibles')}${th('ints', 'Interrupts', 'num')}${th('disp', 'Dispels', 'num')}${th('ench', 'Enchant.')}${th('flask', 'Flacon', 'num', 'Pulls commencés avec un flacon')}${th('elixir', 'Élixirs', 'num', 'Deux élixirs par pull = 100 %')}${th('food', 'Food', 'num', 'Pulls commencés « Bien nourri »')}${th('potions', 'Potions', 'num')}${th('deaths', 'Morts', 'num')}${th('score', 'Prépa', 'num', 'Note sur 10 : flacon, élixirs, nourriture, enchantements et potions')}</tr></thead>
     <tbody>${body}</tbody></table></div>
     <p class="ot-note">Clique sur un joueur pour le détail. Consommables lus au début de chaque pull ; un emplacement compte comme « à enchanter » quand au moins 30 % du raid l'enchante.</p>`;
 }
