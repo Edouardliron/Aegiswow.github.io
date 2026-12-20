@@ -1705,6 +1705,8 @@ async function renderRaidComps(){
 }
 
 // ---------- Raid : rapports Warcraft Logs (via l'Apps Script, actions « raids » et « raid ») ----------
+// Serveur des raids (projet Apps Script « Aegis - Raids (Warcraft Logs) »). Vide = même serveur que le reste du site.
+const RAIDS_API_URL = '';
 let RAIDS = null;            // liste
 const RAID_CACHE = {};       // code → détail
 const ROLE_LABEL = { tank: 'Tank', heal: 'Soins', dps: 'DPS' };
@@ -1741,7 +1743,7 @@ function raidSetupMessage(err){
 
 async function loadRaids(force){
   if(RAIDS && !force) return RAIDS;
-  const res = await fetchWithTimeout(`${API_URL}?action=raids`, 20000);
+  const res = await fetchWithTimeout(`${RAIDS_API_URL || API_URL}?action=raids`, 20000);
   const data = await res.json();
   if(!data || data.ok === false || data.error) throw new Error((data && data.error) || 'réponse inattendue');
   RAIDS = data;
@@ -1854,9 +1856,9 @@ async function anCopy(btn){
 async function anLoad(code, sel, fresh){
   const k = code + '|' + sel;
   if(AN_DATA[k]) return AN_DATA[k];
-  const res = await fetchWithTimeout(`${API_URL}?action=analyse&code=${encodeURIComponent(code)}&fights=${encodeURIComponent(sel)}${fresh ? '&t=' + Date.now() : ''}`, 90000);
+  const res = await fetchWithTimeout(`${RAIDS_API_URL || API_URL}?action=analyse&code=${encodeURIComponent(code)}&fights=${encodeURIComponent(sel)}${fresh ? '&t=' + Date.now() : ''}`, 90000);
   const d = await res.json();
-  if(!d || d.ok === false) throw new Error((d && d.error) || 'réponse inattendue');
+  if(!d || d.ok === false || d.error) throw new Error((d && d.error) || 'réponse inattendue');
   AN_DATA[k] = d;
   return d;
 }
