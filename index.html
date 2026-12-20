@@ -60,6 +60,7 @@ nav{
 .navlinks button.active{color:var(--gold-bright); background:var(--panel-2);}
 
 main{max-width:920px; margin:0 auto; padding:0 24px 80px;}
+body.an-wide main{max-width:1500px;}
 .view{display:none;}
 .view.active{display:block;}
 
@@ -639,6 +640,107 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
   .rd-head h3{font-size:1.45rem;}
 }
 
+/* ---- RAID : analyse d'un log ---- */
+.an-form{background:linear-gradient(180deg, rgba(255,255,255,0.025), transparent 60%), var(--panel); border:1px solid var(--line); border-top:2px solid var(--gold); border-radius:8px; padding:16px 18px; margin-bottom:22px;}
+.an-form b{display:block; font-family:'Marcellus', 'Cinzel', Georgia, serif; font-weight:400; font-size:1.25rem; color:#f1ece0;}
+.an-form span{font-size:0.86rem; color:var(--text-dim);}
+.an-form-row{display:flex; gap:8px; margin-top:12px;}
+.an-form-row input{flex:1; min-width:0; background:var(--void); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:10px 12px; font:inherit; font-size:0.92rem;}
+.an-form-row input:focus{outline:none; border-color:var(--gold);}
+.an-form-row button{background:var(--gold); color:#1a1408; border:none; border-radius:6px; padding:0 18px; font:inherit; font-weight:600; cursor:pointer;}
+.an-form-row button:hover{background:var(--gold-bright);}
+.an-form-err{color:#e07a7a; font-size:0.84rem; margin-top:8px;}
+.an-loading small{display:block; margin-top:4px; font-size:0.78rem;}
+.an-head{display:flex; gap:16px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px;}
+.an-head h3{font-family:'Marcellus', 'Cinzel', Georgia, serif; font-weight:400; font-size:1.8rem; color:#f1ece0; letter-spacing:0;}
+.an-head p{color:var(--text-dim); font-size:0.88rem;}
+.an-actions{display:flex; gap:6px; flex-wrap:wrap;}
+.an-actions a, .an-actions button{background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:6px; padding:6px 12px; font:inherit; font-size:0.84rem; cursor:pointer; text-decoration:none;}
+.an-actions a:hover, .an-actions button:hover{border-color:var(--gold); color:var(--gold-bright);}
+.an-stats{display:flex; gap:6px 18px; flex-wrap:wrap; font-size:0.86rem; color:var(--text-dim); padding:10px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:14px;}
+.an-stats b{color:var(--text); font-weight:600;}
+.an-chips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;}
+.an-chip{background:var(--panel); border:1px solid var(--line); color:var(--text-dim); border-radius:6px; padding:6px 11px; font:inherit; font-size:0.84rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
+.an-chip b{color:var(--text);} .an-chip small{color:var(--text-dim); font-size:0.75rem;}
+.an-chip:hover{border-color:var(--gold); color:var(--text);}
+.an-chip.active{border-color:var(--gold); color:var(--text); background:rgba(201,162,39,0.12);}
+.an-dot{width:8px; height:8px; border-radius:50%; display:inline-block;} .an-dot.kill{background:#91c875;} .an-dot.wipe{background:#e07a7a;}
+.an-tabs{display:grid; grid-template-columns:repeat(3, 1fr); border:1px solid var(--line); border-bottom:none; border-radius:8px 8px 0 0; overflow:hidden;}
+.an-tab{text-align:left; background:rgba(0,0,0,0.2); border:none; border-right:1px solid var(--line); border-top:2px solid transparent; padding:12px 16px; color:var(--text); font:inherit; cursor:pointer;}
+.an-tab:last-child{border-right:none;}
+.an-tab span{display:block; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim);}
+.an-tab b{display:block; font-family:'Cinzel', Georgia, serif; font-size:1.35rem; font-weight:600; margin:2px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.an-tab small{display:block; font-size:0.76rem; color:var(--text-dim);}
+.an-tab:hover{background:rgba(255,255,255,0.02);}
+.an-tab.active{background:var(--panel); border-top-color:var(--gold);}
+.an-panel{background:var(--panel); border:1px solid var(--line); border-radius:0 0 8px 8px; padding:16px;}
+.an-panel .rd-table-wrap{background:transparent;}
+.an-table{min-width:1180px; font-size:0.84rem;}
+.an-table th{padding:8px 5px; white-space:nowrap; letter-spacing:0.02em; font-size:0.7rem;}
+.an-table th button{background:none; border:none; color:inherit; font:inherit; text-transform:inherit; letter-spacing:inherit; cursor:pointer; padding:0;}
+.an-table th.sorted{color:var(--gold-bright);}
+.an-table td{padding:7px 6px;}
+.an-row{cursor:pointer;} .an-row:hover td{background:rgba(255,255,255,0.025);} .an-row.open td{background:rgba(201,162,39,0.06);}
+.an-caret{color:var(--text-dim); width:14px;}
+.an-table .rd-player{white-space:nowrap;}
+.an-spec{display:block; color:var(--text-dim); font-size:0.72rem; margin-left:30px;}
+.an-role{font-size:0.75rem; padding:2px 7px; border-radius:4px; border:1px solid var(--line); color:var(--text-dim);}
+.an-role.tank{color:#8fb4e0;} .an-role.heal{color:#91c875;} .an-role.dps{color:#e07a7a;}
+.an-dim{color:var(--text-dim);} .an-red{color:#e07a7a; font-weight:500;} .an-ok{color:#91c875;}
+.an-tags{display:inline-flex; gap:3px; flex-wrap:wrap;}
+.an-tags i{font-style:normal; font-size:0.72rem; background:rgba(138,50,50,0.35); color:#f0a0a0; border-radius:4px; padding:1px 6px; white-space:nowrap;}
+.an-detail > td{background:rgba(0,0,0,0.18); padding:12px !important; cursor:default;}
+.an-boxes{display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;}
+.an-box{border:1px solid var(--line); border-radius:6px; padding:10px 12px; background:var(--panel);}
+.an-box h5{display:flex; justify-content:space-between; gap:8px; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); font-weight:500; margin-bottom:8px;}
+.an-box h5 em{font-style:normal; text-transform:none; letter-spacing:0; color:#e07a7a;}
+.an-box h6{font-size:0.78rem; font-weight:500; color:var(--text); margin:8px 0 3px; display:flex; justify-content:space-between;}
+.an-box h6:first-of-type{margin-top:0;}
+.an-box p{font-size:0.8rem;}
+.an-kv{list-style:none; font-size:0.8rem;}
+.an-kv li{display:flex; justify-content:space-between; gap:8px; padding:2px 0;}
+.an-kv li b{font-weight:600; white-space:nowrap;}
+.an-gear{list-style:none; font-size:0.82rem;}
+.an-gear li{padding:3px 0;} .an-gear li + li{border-top:1px solid rgba(42,52,65,0.6);}
+.an-gear a{font-weight:600; text-decoration:none;} .an-gear a:hover{text-decoration:underline;}
+.an-gear span{display:block; font-size:0.74rem; color:#e07a7a;}
+.an-abicon{width:18px; height:18px; border-radius:3px; vertical-align:-4px; margin-right:6px;}
+.an-sub{font-size:0.88rem; color:var(--text-dim); margin-bottom:10px;} .an-sub b{color:var(--text); margin-right:6px;}
+.an-causes{min-width:640px;}
+.an-causes small{display:inline; margin-left:0;}
+.an-barcell{width:22%;}
+.an-bar{height:6px; background:var(--bar-bg); border-radius:3px; overflow:hidden;} .an-bar i{display:block; height:100%; background:#c25555;}
+.an-victims{display:flex; gap:4px 12px; flex-wrap:wrap; font-size:0.8rem;}
+.an-victims small{color:var(--text-dim); margin-left:3px;}
+.an-pulls{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px;}
+.an-pull{background:rgba(0,0,0,0.2); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:6px; padding:6px 10px; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+.an-pull.kill{border-left-color:#557b45;} .an-pull.wipe{border-left-color:var(--ember);}
+.an-pull b{display:block; font-size:0.84rem; font-weight:600;} .an-pull span{font-size:0.74rem; color:var(--text-dim);}
+.an-pull.active{border-color:var(--gold); background:rgba(201,162,39,0.12);}
+.an-timeline{margin-bottom:14px;}
+.an-lane{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.an-lane-name{width:78px; flex-shrink:0; font-size:0.74rem; color:var(--text-dim); text-align:right;}
+.an-track{position:relative; flex:1; height:22px; background:rgba(0,0,0,0.25); border:1px solid var(--line); border-radius:4px;}
+.an-mark{position:absolute; top:3px; width:14px; height:14px; margin-left:-7px; border-radius:50%; border:2px solid var(--cc); background:var(--panel); cursor:help;}
+.an-mark.death{background:#c25555; border-color:#f0a0a0; border-radius:3px; transform:rotate(45deg); width:11px; height:11px; top:4px; margin-left:-5px;}
+.an-mark.def{background:#2c4a6e;} .an-mark.off{background:#6e4a1c;}
+.an-mark:hover{z-index:2; transform:scale(1.3);} .an-mark.death:hover{transform:rotate(45deg) scale(1.3);}
+.an-ticks{position:relative; flex:1; height:16px;}
+.an-ticks span{position:absolute; transform:translateX(-50%); font-size:0.7rem; color:var(--text-dim);}
+.an-ticks span:first-child{transform:none;}
+.an-events{list-style:none; font-size:0.84rem; max-height:440px; overflow-y:auto; border:1px solid var(--line); border-radius:6px;}
+.an-events li{display:flex; align-items:center; gap:12px; padding:6px 12px; border-bottom:1px solid rgba(42,52,65,0.6);}
+.an-events li:last-child{border-bottom:none;}
+.an-events li.death{background:rgba(138,50,50,0.12);}
+.an-events time{width:42px; flex-shrink:0; color:var(--text-dim); font-variant-numeric:tabular-nums;}
+.an-events .rd-player{min-width:150px;}
+@media (max-width:700px){
+  .an-tabs{grid-template-columns:1fr;} .an-tab{border-right:none; border-bottom:1px solid var(--line);}
+  .an-head h3{font-size:1.45rem;} .an-panel{padding:10px;}
+  .an-form-row{flex-direction:column;} .an-form-row button{padding:10px;}
+  .an-lane-name{width:56px;} .an-events .rd-player{min-width:110px;}
+}
+
 /* Métiers : vue par joueur */
 .mt-views{margin-top:14px;}
 .mt-players{display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:14px;}
@@ -771,7 +873,7 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
   <section id="view-raid" class="view">
     <div class="page-head">
       <h2>Raid</h2>
-      <p>Les prochains raids et leur compo (Raid-Helper), puis les raids passés d'après Warcraft Logs : boss tués, classement, MVP et morts.</p>
+      <p>Les prochains raids et leur compo (Raid-Helper), puis l'analyse des logs Warcraft Logs : colle un lien et vois joueurs, consommables, cooldowns, morts et chronologie.</p>
     </div>
     <div id="rd-comps" class="rc-wrap"></div>
     <div id="rd-content"></div>
@@ -872,6 +974,7 @@ function goTo(view, fromHistory){
   if(view==='actus') renderActus();
   if(view==='roster') renderRoster();
   if(view==='metiers') renderMetiers();
+  document.body.classList.toggle('an-wide', view==='raid' && !!anCode);
   if(view==='raid'){ renderRaidComps(); renderRaids(); }
   if(view==='outils') renderOutils();
   if(view==='polls') openPollsTab();
@@ -1604,8 +1707,6 @@ async function renderRaidComps(){
 // ---------- Raid : rapports Warcraft Logs (via l'Apps Script, actions « raids » et « raid ») ----------
 let RAIDS = null;            // liste
 const RAID_CACHE = {};       // code → détail
-let raidCurrent = null;      // code affiché
-let raidBossFilter = 'all';
 const ROLE_LABEL = { tank: 'Tank', heal: 'Soins', dps: 'DPS' };
 
 function fmtDur(ms){
@@ -1630,11 +1731,11 @@ function classIcon(cls, size){
 }
 
 function raidSetupMessage(err){
-  const unknown = /unknown action/i.test(err || '');
+  const unknown = /unknown action|action inconnue|failed to fetch/i.test(err || '');
   return `<div class="rd-setup">
     <h3>${unknown ? 'L\'onglet Raid attend sa connexion à Warcraft Logs' : 'Impossible de lire Warcraft Logs'}</h3>
     <p>${unknown ? 'Le serveur du site (Google Apps Script) ne connaît pas encore les raids.' : escapeHtml(err || 'Erreur inconnue.')}</p>
-    <p>Pour l'activer : coller <code>apps-script/raids.gs</code> dans le projet Apps Script, renseigner les clés Warcraft Logs dans les propriétés du script, puis redéployer. Le mode d'emploi est en haut du fichier.</p>
+    <p>Pour l'activer : coller <code>apps-script/raids.gs</code> dans le projet Apps Script, ajouter les actions <code>raids</code>, <code>raid</code> et <code>analyse</code> dans <code>doGet</code>, renseigner les clés Warcraft Logs dans les propriétés du script, puis redéployer. Le mode d'emploi est en haut du fichier.</p>
   </div>`;
 }
 
@@ -1649,17 +1750,19 @@ async function loadRaids(force){
 
 async function renderRaids(){
   const el = document.getElementById('rd-content');
-  if(raidCurrent) return renderRaidDetail(raidCurrent);
-  el.innerHTML = `<div class="leaderboard-empty">Chargement des raids…</div>`;
+  if(!anCode){ const h = anFromHash(); if(h){ anCode = h.code; anSel = h.sel; } }
+  if(anCode){ document.getElementById('rd-comps').style.display = 'none'; return renderAnalyse(); }
+  el.innerHTML = anFormHtml() + `<div class="leaderboard-empty">Chargement des raids…</div>`;
   let data;
   try{ data = await loadRaids(); }
-  catch(e){ el.innerHTML = raidSetupMessage(e.message); return; }
+  catch(e){ if(!anCode) el.innerHTML = anFormHtml() + raidSetupMessage(e.message); return; }
+  if(anCode) return;
   const raids = data.raids || [];
   if(!raids.length){
-    el.innerHTML = `<div class="leaderboard-empty">${escapeHtml(data.hint || 'Aucun raid enregistré pour l\'instant. Les rapports Warcraft Logs de la guilde apparaîtront ici.')}</div>`;
+    el.innerHTML = anFormHtml() + `<div class="leaderboard-empty">${escapeHtml(data.hint || 'Aucun raid enregistré pour l\'instant. Les rapports Warcraft Logs de la guilde apparaîtront ici.')}</div>`;
     return;
   }
-  el.innerHTML = `<div class="rd-list">${raids.map(r => {
+  el.innerHTML = anFormHtml() + `<h3 class="rc-title">Raids passés</h3><div class="rd-list">${raids.map(r => {
     const d = new Date(r.start);
     const full = r.bosses && r.kills === r.bosses;
     return `<button type="button" class="rd-item" data-code="${escapeHtml(r.code)}" onclick="openRaid(this.dataset.code)">
@@ -1670,90 +1773,293 @@ async function renderRaids(){
   }).join('')}</div>`;
 }
 
-function openRaid(code){
-  raidCurrent = code; raidBossFilter = 'all';
+// ---------- Raid : analyse d'un log Warcraft Logs (action « analyse » de l'Apps Script) ----------
+// Lien partageable : …/raid/#log=CODE (ou #log=CODE&f=kills / wipes / enc:ID / f:ID)
+let anCode = null, anSel = 'all', anTab = 'players', anPull = null;
+let anSort = { k: 'parseAvg', d: -1 };
+const anOpen = new Set();
+const AN_DATA = {};   // code|sel → réponse
+const AN_SPECS = { BeastMastery:'Maîtrise des bêtes', Marksmanship:'Précision', Survival:'Survie', Assassination:'Assassinat', Combat:'Combat', Subtlety:'Finesse',
+  Restoration:'Restauration', Elemental:'Élémentaire', Enhancement:'Amélioration', Holy:'Sacré', Protection:'Protection', Retribution:'Vindicte',
+  Discipline:'Discipline', Shadow:'Ombre', Arcane:'Arcanes', Fire:'Feu', Frost:'Givre', Affliction:'Affliction', Demonology:'Démonologie',
+  Destruction:'Destruction', Balance:'Équilibre', Feral:'Farouche', Guardian:'Gardien', Arms:'Armes', Fury:'Fureur', Warden:'Gardien' };
+const anSpec = s => AN_SPECS[s] || s || '';
+
+function anParseLink(v){
+  v = String(v || '').trim();
+  const m = v.match(/reports\/(?:a:)?([A-Za-z0-9]{16})/) || v.match(/^([A-Za-z0-9]{16})$/);
+  if(!m) return null;
+  const f = v.match(/[#&?]fight=(\d+)/);
+  return { code: m[1], sel: f ? 'f:' + f[1] : 'all' };
+}
+function anFromHash(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  const c = h.get('log');
+  return c && /^[A-Za-z0-9]{16}$/.test(c) ? { code: c, sel: (h.get('f') || 'all').replace(/[^a-z0-9:_-]/gi, '') || 'all' } : null;
+}
+function anSetHash(){
+  const h = anCode ? '#log=' + anCode + (anSel !== 'all' ? '&f=' + anSel : '') : '';
+  try{ history.replaceState(history.state, '', location.pathname + location.search + h); }catch(e){}
+}
+function anShareUrl(){ return location.origin + location.pathname + location.search + '#log=' + anCode + (anSel !== 'all' ? '&f=' + anSel : ''); }
+
+function anFormHtml(err){
+  return `<form class="an-form" onsubmit="event.preventDefault(); anSubmit(this.elements.l.value)">
+    <div><b>Analyser un log</b><span>Colle le lien d'un rapport Warcraft Logs : joueurs, consommables, enchantements, cooldowns, morts et chronologie.</span></div>
+    <div class="an-form-row">
+      <input name="l" type="text" inputmode="url" autocomplete="off" placeholder="https://forever.warcraftlogs.com/reports/…" aria-label="Lien du rapport Warcraft Logs">
+      <button type="submit">Analyser</button>
+    </div>
+    ${err ? `<p class="an-form-err">${escapeHtml(err)}</p>` : ''}
+  </form>`;
+}
+function anSubmit(v){
+  const p = anParseLink(v);
+  if(!p){
+    const vantus = /vantus\.gg/i.test(v);
+    document.getElementById('rd-content').querySelector('.an-form').outerHTML = anFormHtml(vantus
+      ? 'C\'est un lien Vantus : sur Vantus, clique « Ouvrir sur WarcraftLogs » et colle ce lien-là.'
+      : 'Lien non reconnu : il faut l\'adresse d\'un rapport Warcraft Logs (…/reports/ suivi de 16 caractères).');
+    return;
+  }
+  openAnalyse(p.code, p.sel);
+}
+
+function openRaid(code){ openAnalyse(code, 'all'); }
+function openAnalyse(code, sel){
+  anCode = code; anSel = sel || 'all'; anTab = 'players'; anPull = null; anOpen.clear();
   document.getElementById('rd-comps').style.display = 'none';
-  renderRaidDetail(code);
+  anSetHash();
+  renderAnalyse();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function closeRaid(){ raidCurrent = null; document.getElementById('rd-comps').style.display = ''; renderRaids(); }
-function setRaidBoss(b){ raidBossFilter = b; renderRaidDetail(raidCurrent); }
+function closeRaid(){
+  anCode = null; anSetHash();
+  document.body.classList.remove('an-wide');
+  document.getElementById('rd-comps').style.display = '';
+  renderRaids();
+}
+function anSetSel(s){ anSel = s; anPull = null; anOpen.clear(); anSetHash(); renderAnalyse(); }
+function anSetTab(t){ anTab = t; renderAnalyse(); }
+function anSetPull(id){ anPull = +id; anTab = 'chrono'; renderAnalyse(); }
+function anSortBy(k){ anSort = anSort.k === k ? { k, d: -anSort.d } : { k, d: k === 'name' || k === 'role' ? 1 : -1 }; renderAnalyse(); }
+function anToggle(n){ anOpen.has(n) ? anOpen.delete(n) : anOpen.add(n); renderAnalyse(); }
+function anRefresh(){ delete AN_DATA[anCode + '|' + anSel]; renderAnalyse(true); }
+async function anCopy(btn){
+  try{ await navigator.clipboard.writeText(anShareUrl()); btn.textContent = 'Lien copié ✓'; }
+  catch(e){ prompt('Copie ce lien :', anShareUrl()); }
+  setTimeout(() => { btn.textContent = 'Copier le lien'; }, 2000);
+}
 
-async function renderRaidDetail(code){
+async function anLoad(code, sel, fresh){
+  const k = code + '|' + sel;
+  if(AN_DATA[k]) return AN_DATA[k];
+  const res = await fetchWithTimeout(`${API_URL}?action=analyse&code=${encodeURIComponent(code)}&fights=${encodeURIComponent(sel)}${fresh ? '&t=' + Date.now() : ''}`, 90000);
+  const d = await res.json();
+  if(!d || d.ok === false) throw new Error((d && d.error) || 'réponse inattendue');
+  AN_DATA[k] = d;
+  return d;
+}
+
+// ---- petits formats ----
+const anPct = v => v == null ? '<span class="an-dim">—</span>' : `<span style="color:${v >= 0.95 ? '#91c875' : v >= 0.75 ? '#e0b04a' : '#e07a7a'}">${Math.round(v * 100)}%</span>`;
+const anScoreColor = s => s == null ? 'var(--text-dim)' : s >= 7 ? '#91c875' : s >= 5 ? '#e0b04a' : '#e07a7a';
+const anPlayer = (name, cls, size) => `<span class="rd-player" style="color:${classColor(cls)}">${classIcon(cls, size || 20)}${escapeHtml(name)}</span>`;
+const anAbIcon = icon => icon ? `<img class="an-abicon" src="https://wow.zamimg.com/images/wow/icons/small/${escapeHtml(String(icon).replace(/\.(jpg|png)$/i, ''))}.jpg" alt="" loading="lazy" onerror="this.remove()">` : '';
+const anItemUrl = id => `https://www.wowhead.com/classic/fr/item=${encodeURIComponent(id)}`;
+
+function anCauses(deaths){
+  const m = new Map();
+  deaths.forEach(x => {
+    const k = (x.ab || 'Cause inconnue') + '|' + (x.src || '');
+    if(!m.has(k)) m.set(k, { ab: x.ab || 'Cause inconnue', src: x.src, icon: x.icon, n: 0, v: new Map() });
+    const c = m.get(k); c.n++;
+    const v = c.v.get(x.who) || { who: x.who, cls: x.cls, n: 0 }; v.n++; c.v.set(x.who, v);
+  });
+  return [...m.values()].sort((a, b) => b.n - a.n);
+}
+
+async function renderAnalyse(fresh){
   const el = document.getElementById('rd-content');
-  let r = RAID_CACHE[code];
+  document.body.classList.add('an-wide');
+  const back = `<button type="button" class="rd-back" onclick="closeRaid()">← Tous les raids</button>`;
+  const code = anCode, sel = anSel;
+  let r = AN_DATA[code + '|' + sel];
   if(!r){
-    el.innerHTML = `<button type="button" class="rd-back" onclick="closeRaid()">← Tous les raids</button><div class="leaderboard-empty">Analyse du raid…</div>`;
-    try{
-      const res = await fetchWithTimeout(`${API_URL}?action=raid&code=${encodeURIComponent(code)}`, 30000);
-      r = await res.json();
-      if(!r || r.ok === false) throw new Error((r && r.error) || 'réponse inattendue');
-      RAID_CACHE[code] = r;
-    }catch(e){
-      el.innerHTML = `<button type="button" class="rd-back" onclick="closeRaid()">← Tous les raids</button>${raidSetupMessage(e.message)}`;
+    el.innerHTML = back + `<div class="leaderboard-empty an-loading">Analyse du log en cours… <small>(10 à 30 secondes la première fois)</small></div>`;
+    try{ r = await anLoad(code, sel, fresh); }
+    catch(e){
+      if(anCode !== code || anSel !== sel) return;
+      el.innerHTML = back + (/unknown action|failed to fetch|abort/i.test(e.message) ? raidSetupMessage(e.message) :
+        `<div class="rd-setup"><h3>Analyse impossible</h3><p>${escapeHtml(e.message)}</p><p>Vérifie que le rapport est public et publié sur forever.warcraftlogs.com.</p></div>`) + anFormHtml();
       return;
     }
-    if(raidCurrent !== code) return;
+    if(anCode !== code || anSel !== sel) return;
   }
+
+  const fights = r.fights || [];
+  const inSel = new Set(r.ids || []);
+  const selF = fights.filter(f => inSel.has(f.id));
+  const players = r.players || [];
+  const deaths = r.deaths || [], cds = r.cds || [];
+  const bosses = [];
+  fights.forEach(f => { let b = bosses.find(x => x.enc === f.enc); if(!b){ b = { enc: f.enc, name: f.name, kill: false, n: 0 }; bosses.push(b); } b.n++; if(f.kill) b.kill = true; });
+  const kills = fights.filter(f => f.kill).length, wipes = fights.length - kills;
   const d = new Date(r.start);
-  const mvp = r.players.find(p => p.name === r.mvp);
-  const bossNames = r.bosses.map(b => b.name);
-  const filtered = raidBossFilter === 'all' ? r.players : r.players.filter(p => p.parses && p.parses[raidBossFilter] != null);
-  const noteOf = p => raidBossFilter === 'all' ? p.note : p.parses[raidBossFilter];
-  const rows = filtered.slice().sort((a, b) => (noteOf(b) ?? -1) - (noteOf(a) ?? -1));
-  const deaths = raidBossFilter === 'all' ? r.deaths : r.deaths.filter(x => x.boss === raidBossFilter);
-  const totalDeaths = r.deaths.length;
+  const avg = (arr) => { const v = arr.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const parseAvg = avg(players.map(p => p.parseAvg));
+  const scoreAvg = avg(players.map(p => p.score));
+  const ilvlAvg = avg(players.map(p => p.ilvl));
+  const combatMs = selF.reduce((n, f) => n + f.dur, 0);
+  const selBossKills = new Set(selF.filter(f => f.kill).map(f => f.enc)).size;
+  const selBoss = new Set(selF.map(f => f.enc)).size;
+  const under5 = players.filter(p => p.score != null && p.score < 5).length;
+  const toFix = players.reduce((n, p) => n + (p.missing || []).length, 0);
+  const causes = anCauses(deaths);
 
-  el.innerHTML = `
-    <button type="button" class="rd-back" onclick="closeRaid()">← Tous les raids</button>
-    <div class="rd-head">
+  const chip = (s, label, count, extra) => `<button type="button" class="an-chip${anSel === s ? ' active' : ''}" data-s="${escapeHtml(s)}" onclick="anSetSel(this.dataset.s)">${extra || ''}${label}${count != null ? ` <b>${count}</b>` : ''}</button>`;
+
+  let panel = '';
+  if(anTab === 'players') panel = anPlayersHtml(players, r);
+  else if(anTab === 'deaths') panel = anDeathsHtml(causes, deaths.length);
+  else panel = anChronoHtml(selF, deaths, cds);
+
+  const pull = anPull != null ? fights.find(f => f.id === anPull) : null;
+  el.innerHTML = `${back}
+    <div class="an-head">
       <div><div class="annonce-lead">${escapeHtml(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</div>
-        <h3>${escapeHtml(r.zone || r.title)}</h3><p>${escapeHtml(r.title)} · ${fmtDur(r.end - r.start)} · ${r.killed}/${r.bosses.length} boss tués · ${totalDeaths} mort(s)</p></div>
-      <a class="rd-wcl" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Voir sur Warcraft Logs ↗</a>
+        <h3>${escapeHtml(r.zone || r.title)}</h3>
+        <p>${escapeHtml(r.title)}${r.guild ? ' · ' + escapeHtml(r.guild) : ''} · ${bosses.filter(b => b.kill).length} boss down · ${fights.length} pulls · ${Math.max(0, ...fights.map(f => f.n)) || players.length} joueurs</p></div>
+      <div class="an-actions">
+        <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Ouvrir sur Warcraft Logs ↗</a>
+        <button type="button" onclick="anCopy(this)">Copier le lien</button>
+        <button type="button" onclick="anRefresh()" title="Relire le log (s'il est encore en cours)" aria-label="Actualiser">↻</button>
+      </div>
     </div>
-
-    ${mvp ? `<div class="rd-mvp" style="--cc:${classColor(mvp.cls)}">
-      ${classIcon(mvp.cls, 52)}
-      <div><div class="annonce-lead">MVP du raid</div><b>${escapeHtml(mvp.name)}</b>
-      <span>${escapeHtml(ROLE_LABEL[mvp.role] || '')}${mvp.spec ? ' · ' + escapeHtml(mvp.spec) : ''} · note ${mvp.note}/100 · ${mvp.deaths} mort(s)</span></div>
-    </div>` : ''}
-
-    <div class="rd-bosses">${r.bosses.map(b => `<div class="rd-boss ${b.kill ? 'kill' : 'wipe'}">
-      <b>${escapeHtml(b.name)}</b>
-      <span>${b.kill ? `Tué en ${fmtDur(b.killTime)}` : `Non tué · meilleur essai ${b.best}%`} · ${b.tries} essai${b.tries > 1 ? 's' : ''}</span>
-    </div>`).join('')}</div>
-
-    <h3 class="r-title" style="margin-top:28px">Classement</h3>
-    <div class="cat-tabs" style="margin:0 0 14px">
-      <button class="${raidBossFilter === 'all' ? 'active' : ''}" onclick="setRaidBoss('all')">Tout le raid</button>
-      ${bossNames.filter(n => r.players.some(p => p.parses && p.parses[n] != null)).map(n => `<button class="${raidBossFilter === n ? 'active' : ''}" data-b="${escapeHtml(n)}" onclick="setRaidBoss(this.dataset.b)">${escapeHtml(n)}</button>`).join('')}
+    <div class="an-stats">
+      <span><b>${selBossKills}/${selBoss}</b> boss</span>
+      <span><b>${selF.length}</b> pulls</span>
+      <span><b>${fmtClock(combatMs)}</b> de combat</span>
+      <span>Parse moy. <b style="color:${noteColor(parseAvg == null ? null : Math.round(parseAvg))}">${parseAvg == null ? '—' : Math.round(parseAvg)}</b></span>
+      <span>Prépa moy. <b style="color:${anScoreColor(scoreAvg)}">${scoreAvg == null ? '—' : scoreAvg.toFixed(1).replace('.', ',')}</b></span>
+      <span>iLvl moy. <b>${ilvlAvg == null ? '—' : Math.round(ilvlAvg)}</b></span>
     </div>
-    <p class="ot-note">${r.relative
-      ? 'Note sur 100 : comparée au meilleur joueur du même rôle dans ce raid (Warcraft Logs ne donne pas encore de classement pour ces combats).'
-      : 'Note sur 100 : moyenne des centiles Warcraft Logs sur les boss tués. Les wipes ne comptent pas dans la note.'}</p>
-    <div class="rd-table-wrap"><table class="rd-table">
-      <thead><tr><th>#</th><th>Joueur</th><th>Rôle</th><th class="num">Note</th><th class="num">DPS</th><th class="num">HPS</th><th class="num">Morts</th></tr></thead>
-      <tbody>${rows.map((p, i) => {
-        const n = noteOf(p);
-        return `<tr>
-          <td class="rk">${i + 1}</td>
-          <td><span class="rd-player" style="color:${classColor(p.cls)}">${classIcon(p.cls, 22)}${escapeHtml(p.name)}</span>${p.spec ? `<small>${escapeHtml(p.spec)}</small>` : ''}</td>
-          <td>${escapeHtml(ROLE_LABEL[p.role] || '')}</td>
-          <td class="num"><b class="rd-note" style="color:${noteColor(n)}">${n ?? '–'}</b></td>
-          <td class="num">${fmtNum(p.dps)}</td>
-          <td class="num">${fmtNum(p.hps)}</td>
-          <td class="num">${p.deaths || 0}</td>
-        </tr>`;
-      }).join('')}</tbody>
-    </table></div>
+    <div class="an-chips">
+      ${chip('all', 'Toute la soirée', fights.length)}
+      ${kills ? chip('kills', 'Kills', kills) : ''}
+      ${wipes ? chip('wipes', 'Wipes', wipes) : ''}
+      ${bosses.map(b => chip('enc:' + b.enc, escapeHtml(b.name), null, `<i class="an-dot ${b.kill ? 'kill' : 'wipe'}"></i>`).replace('</button>', ` <small>${b.n} pull${b.n > 1 ? 's' : ''}</small></button>`)).join('')}
+      ${/^f:/.test(anSel) && pull ? chip(anSel, escapeHtml(pull.name) + ' · essai ' + pull.tryNum) : ''}
+    </div>
+    <div class="an-tabs" role="tablist">
+      <button type="button" role="tab" class="an-tab${anTab === 'players' ? ' active' : ''}" onclick="anSetTab('players')">
+        <span>Joueurs</span><b style="color:${anScoreColor(scoreAvg)}">${scoreAvg == null ? '—' : scoreAvg.toFixed(1).replace('.', ',') + ' / 10'}</b>
+        <small>note de prépa moy. · ${under5} sous 5 · ${toFix} pièce${toFix > 1 ? 's' : ''} à enchanter</small></button>
+      <button type="button" role="tab" class="an-tab${anTab === 'deaths' ? ' active' : ''}" onclick="anSetTab('deaths')">
+        <span>Ce qui tue le raid</span><b style="color:${deaths.length ? '#e07a7a' : '#91c875'}">${deaths.length} mort${deaths.length > 1 ? 's' : ''}</b>
+        <small>${causes[0] ? escapeHtml(causes[0].ab) + ' ×' + causes[0].n : 'Aucune mort'}</small></button>
+      <button type="button" role="tab" class="an-tab${anTab === 'chrono' ? ' active' : ''}" onclick="anSetTab('chrono')">
+        <span>Chronologie</span><b>${pull && inSel.has(pull.id) ? escapeHtml(pull.name) + ' #' + pull.tryNum : 'Choisis un pull'}</b>
+        <small>cooldowns et morts à la seconde</small></button>
+    </div>
+    <div class="an-panel">${panel}</div>`;
+}
 
-    <h3 class="r-title" style="margin-top:28px">Morts ${raidBossFilter === 'all' ? '' : '· ' + escapeHtml(raidBossFilter)}</h3>
-    ${deaths.length ? `<div class="rd-deaths">${deaths.map(x => `<div class="rd-death">
-      <span class="rd-player" style="color:${classColor(x.cls)}">${classIcon(x.cls, 20)}${escapeHtml(x.name)}</span>
-      <span class="rd-dwhere">${escapeHtml(x.boss)} · ${x.kill ? 'kill' : 'wipe'} essai ${x.tryNum} · à ${fmtClock(x.t)}</span>
-      <span class="rd-dby">${x.by ? escapeHtml(x.by) : 'Cause inconnue'}</span>
-    </div>`).join('')}</div>` : `<div class="leaderboard-empty">Aucune mort. Bravo !</div>`}
-  `;
+function anPlayersHtml(players, r){
+  const sortVal = (p, k) => k === 'dpshps' ? (p.role === 'heal' ? p.hps : p.dps) : k === 'ench' ? -(p.missing || []).length : p[k];
+  const rows = players.slice().sort((a, b) => {
+    const x = sortVal(a, anSort.k), y = sortVal(b, anSort.k);
+    if(x == null && y == null) return 0; if(x == null) return 1; if(y == null) return -1;
+    return (typeof x === 'string' ? x.localeCompare(y, 'fr') : x - y) * anSort.d;
+  });
+  const th = (k, label, cls, title) => `<th class="${cls || ''}${anSort.k === k ? ' sorted' : ''}"${title ? ` title="${escapeHtml(title)}"` : ''}><button type="button" onclick="anSortBy('${k}')">${label}${anSort.k === k ? (anSort.d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
+  const list = obj => { const e = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]); return e.length ? e.map(([n, c]) => `<li><span>${escapeHtml(n)}</span><b>${c}</b></li>`).join('') : ''; };
+  const consList = (obj, pulls) => { const e = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]); return e.map(([n, c]) => `<li><span>${escapeHtml(n.replace(/^#/, 'Sort #'))}</span><b>${c}/${pulls}</b></li>`).join(''); };
+  const body = rows.map(p => {
+    const open = anOpen.has(p.name);
+    const miss = p.missing || [];
+    const ench = !p.enchSlots ? '<span class="an-dim">—</span>' : miss.length ? `<span class="an-tags">${miss.slice(0, 2).map(m => `<i>${escapeHtml(m.slot)}</i>`).join('')}${miss.length > 2 ? `<i>+${miss.length - 2}</i>` : ''}</span>` : '<span class="an-ok">✓</span>';
+    const pDeaths = (r.deaths || []).filter(x => x.who === p.name);
+    const fightName = id => { const f = (r.fights || []).find(x => x.id === id); return f ? `${f.name} #${f.tryNum}` : ''; };
+    const detail = open ? `<tr class="an-detail"><td colspan="19"><div class="an-boxes">
+      <div class="an-box"><h5>Équipement <em>${miss.length ? miss.length + ' à enchanter' : ''}</em></h5>
+        ${miss.length ? `<ul class="an-gear">${miss.map(m => `<li><a href="${anItemUrl(m.id)}" target="_blank" rel="noopener" style="color:${QUALITY[m.q] || 'var(--text)'}">${escapeHtml(m.slot)}${m.ilvl ? ' · iLvl ' + m.ilvl : ''}</a><span>sans enchantement · ${escapeHtml(m.others)} joueurs l'enchantent ici</span></li>`).join('')}</ul>`
+          : `<p class="an-dim">${p.enchSlots ? 'Tout est enchanté.' : 'Équipement non lu dans ce log.'}</p>`}</div>
+      <div class="an-box"><h5>Défensifs <em>${p.defN || 0} utilisé${p.defN > 1 ? 's' : ''}</em></h5>${p.defN ? `<ul class="an-kv">${list(p.def)}</ul>` : '<p class="an-dim">Aucun cooldown défensif suivi utilisé.</p>'}
+        ${p.hs ? `<p class="an-dim">Pierres de soins : ${p.hs}</p>` : ''}</div>
+      <div class="an-box"><h5>Offensifs <em>${p.offN || 0} utilisé${p.offN > 1 ? 's' : ''}</em></h5>${p.offN ? `<ul class="an-kv">${list(p.off)}</ul>` : '<p class="an-dim">Aucun cooldown offensif suivi utilisé.</p>'}</div>
+      <div class="an-box"><h5>Consommables <em>au début des pulls</em></h5>
+        <h6>Flacon ${anPct(p.flask)}</h6><ul class="an-kv">${consList(p.cons && p.cons.flask, p.pulls)}</ul>
+        <h6>Élixirs ${anPct(p.elixir)}</h6><ul class="an-kv">${consList(p.cons && p.cons.elixir, p.pulls)}</ul>
+        <h6>Nourriture ${anPct(p.food)}</h6><ul class="an-kv">${consList(p.cons && p.cons.food, p.pulls)}</ul>
+        <h6>Potions <b>${p.potions || 0}</b></h6></div>
+      <div class="an-box"><h5>Morts <em>${pDeaths.length}</em></h5>${pDeaths.length ? `<ul class="an-kv">${pDeaths.map(x => `<li><span>${escapeHtml(fightName(x.f))} · ${fmtClock(x.t)}</span><b class="an-red">${escapeHtml(x.ab || 'Cause inconnue')}</b></li>`).join('')}</ul>` : '<p class="an-dim">Aucune mort.</p>'}</div>
+    </div></td></tr>` : '';
+    return `<tr class="an-row${open ? ' open' : ''}" data-n="${escapeHtml(p.name)}" onclick="anToggle(this.dataset.n)">
+      <td class="an-caret">${open ? '▾' : '▸'}</td>
+      <td>${anPlayer(p.name, p.cls, 22)}<small class="an-spec">${escapeHtml(anSpec(p.spec))}</small></td>
+      <td><span class="an-role ${p.role}">${escapeHtml(ROLE_LABEL[p.role] || '')}</span></td>
+      <td class="num">${p.ilvl ?? '—'}</td>
+      <td class="num">${p.pulls ?? '—'}</td>
+      <td class="num"><b style="color:${noteColor(p.parseAvg)}">${p.parseAvg ?? '—'}</b></td>
+      <td class="num"><b style="color:${noteColor(p.parseBest)}">${p.parseBest ?? '—'}</b></td>
+      <td class="num">${fmtNum(p.role === 'heal' ? p.hps : p.dps)}${p.role === 'heal' ? ' <small class="an-dim">hps</small>' : ''}</td>
+      <td class="num">${p.defN || '<span class="an-dim">—</span>'}</td>
+      <td class="num">${p.offN || '<span class="an-dim">—</span>'}</td>
+      <td class="num">${p.ints || 0}</td>
+      <td class="num">${p.disp || 0}</td>
+      <td>${ench}</td>
+      <td class="num">${anPct(p.flask)}</td>
+      <td class="num">${anPct(p.elixir)}</td>
+      <td class="num">${anPct(p.food)}</td>
+      <td class="num">${p.potions || 0}</td>
+      <td class="num">${p.deaths || 0}</td>
+      <td class="num"><b class="rd-note" style="color:${anScoreColor(p.score)}">${p.score == null ? '—' : String(p.score).replace('.', ',')}</b></td>
+    </tr>${detail}`;
+  }).join('');
+  return `<div class="rd-table-wrap"><table class="rd-table an-table">
+    <thead><tr><th></th>${th('name', 'Joueur')}${th('role', 'Rôle')}${th('ilvl', 'iLvl', 'num')}${th('pulls', 'Pulls', 'num')}${th('parseAvg', 'Parse moy.', 'num', 'Moyenne des centiles Warcraft Logs sur les boss tués')}${th('parseBest', 'Best', 'num')}${th('dpshps', 'DPS / HPS', 'num')}${th('defN', 'Défensifs', 'num')}${th('offN', 'Offensifs', 'num')}${th('ints', 'Interrupts', 'num')}${th('disp', 'Dispels', 'num')}${th('ench', 'Enchant.')}${th('flask', 'Flacon', 'num', 'Pulls commencés avec un flacon')}${th('elixir', 'Élixirs', 'num', 'Deux élixirs par pull = 100 %')}${th('food', 'Food', 'num', 'Pulls commencés « Bien nourri »')}${th('potions', 'Potions', 'num')}${th('deaths', 'Morts', 'num')}${th('score', 'Prépa', 'num', 'Note sur 10 : flacon, élixirs, nourriture, enchantements et potions')}</tr></thead>
+    <tbody>${body}</tbody></table></div>
+    <p class="ot-note">Clique sur un joueur pour le détail. Consommables lus au début de chaque pull ; un emplacement compte comme « à enchanter » quand au moins 30 % du raid l'enchante.</p>`;
+}
+
+function anDeathsHtml(causes, total){
+  if(!total) return `<div class="leaderboard-empty">Aucune mort sur ces pulls. Bravo !</div>`;
+  const max = causes[0].n;
+  return `<p class="an-sub"><b>Ce qui tue le raid</b> ${total} mort${total > 1 ? 's' : ''} · ${causes.length} cause${causes.length > 1 ? 's' : ''}</p>
+    <div class="rd-table-wrap"><table class="rd-table an-causes">
+    <thead><tr><th>Sort</th><th></th><th class="num">Morts</th><th>Victimes</th></tr></thead>
+    <tbody>${causes.map(c => `<tr>
+      <td>${anAbIcon(c.icon)}<b>${escapeHtml(c.ab)}</b>${c.src ? `<small class="an-dim"> · ${escapeHtml(c.src)}</small>` : ''}</td>
+      <td class="an-barcell"><div class="an-bar"><i style="width:${Math.round(c.n / max * 100)}%"></i></div></td>
+      <td class="num"><b>${c.n}</b></td>
+      <td><div class="an-victims">${[...c.v.values()].sort((a, b) => b.n - a.n).map(v => `<span>${anPlayer(v.who, v.cls, 16)}${v.n > 1 ? `<small>×${v.n}</small>` : ''}</span>`).join('')}</div></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+function anChronoHtml(selF, deaths, cds){
+  if(anPull == null || !selF.some(f => f.id === anPull)) anPull = selF.length ? selF[0].id : null;
+  const f = selF.find(x => x.id === anPull);
+  const pulls = `<div class="an-pulls">${selF.map(x => `<button type="button" class="an-pull${x.id === anPull ? ' active' : ''} ${x.kill ? 'kill' : 'wipe'}" onclick="anSetPull(${x.id})">
+    <b>${escapeHtml(x.name)} #${x.tryNum}</b><span>${x.kill ? 'Kill' : 'Wipe ' + x.pct + '%'} · ${fmtClock(x.dur)}</span></button>`).join('')}</div>`;
+  if(!f) return pulls;
+  const dur = Math.max(1000, f.dur);
+  const ev = deaths.filter(x => x.f === f.id).map(x => ({ ...x, k: 'death' }))
+    .concat(cds.filter(x => x.f === f.id)).sort((a, b) => a.t - b.t);
+  const step = dur > 600000 ? 120000 : dur > 240000 ? 60000 : 30000;
+  const ticks = []; for(let t = 0; t <= dur; t += step) ticks.push(t);
+  const lanes = [['death', 'Morts'], ['def', 'Défensifs'], ['off', 'Offensifs']];
+  const label = x => x.k === 'death' ? `${x.who} meurt${x.ab ? ' — ' + x.ab : ''}${x.src ? ' (' + x.src + ')' : ''}` : `${x.who} — ${x.ab}`;
+  return pulls + `
+    <div class="an-timeline">
+      ${lanes.map(([k, name]) => `<div class="an-lane"><span class="an-lane-name">${name}</span><div class="an-track">
+        ${ev.filter(x => x.k === k).map(x => `<i class="an-mark ${k}" style="left:${(x.t / dur * 100).toFixed(2)}%;--cc:${classColor(x.cls)}" title="${escapeHtml(fmtClock(x.t) + ' · ' + label(x))}"></i>`).join('')}
+      </div></div>`).join('')}
+      <div class="an-lane"><span class="an-lane-name"></span><div class="an-ticks">${ticks.map(t => `<span style="left:${(t / dur * 100).toFixed(2)}%">${fmtClock(t)}</span>`).join('')}</div></div>
+    </div>
+    ${ev.length ? `<ul class="an-events">${ev.map(x => `<li class="${x.k}"><time>${fmtClock(x.t)}</time>${anPlayer(x.who, x.cls, 18)}
+      <span>${x.k === 'death' ? `<b class="an-red">mort</b> · ${escapeHtml(x.ab || 'Cause inconnue')}${x.src ? ' <small class="an-dim">(' + escapeHtml(x.src) + ')</small>' : ''}` : `${anAbIcon(x.icon)}${escapeHtml(x.ab)} <small class="an-dim">${x.k === 'def' ? 'défensif' : 'offensif'}</small>`}</span></li>`).join('')}</ul>`
+      : `<div class="leaderboard-empty">Aucune mort ni cooldown suivi sur ce pull.</div>`}`;
 }
 
 // ---------- Métiers : « Qui peut me le craft ? » ----------
