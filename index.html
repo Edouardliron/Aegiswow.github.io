@@ -715,6 +715,19 @@ a.ot-card:hover, button.ot-card:hover{transform:translateY(-2px); border-color:v
 .an-clist small{color:var(--text-dim); margin-left:4px;}
 @media (max-width:900px){ .an-cons{grid-template-columns:1fr;} }
 .an-box.wide{grid-column:span 2;}
+.an-focus{grid-column:1 / -1; border-color:rgba(201,162,39,0.45); background:linear-gradient(180deg, rgba(201,162,39,0.07), var(--panel));}
+.an-focus h5{color:var(--gold-bright, #e6c25c);}
+.an-flist{list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;}
+.an-flist li{display:flex; gap:10px; align-items:flex-start; background:rgba(0,0,0,0.18); border:1px solid var(--line); border-radius:6px; padding:10px;}
+.an-fnum{flex:0 0 24px; height:24px; border-radius:50%; background:rgba(201,162,39,0.18); color:var(--gold-bright, #e6c25c); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:0.8rem;}
+.an-ftitle{display:block; font-size:0.9rem; margin-bottom:4px;}
+.an-ftitle .an-abicon{vertical-align:-3px;}
+.an-flist p{font-size:0.8rem; color:var(--text-dim); margin:2px 0;}
+.an-flist p.an-ftip{color:var(--text);}
+.an-flinks{margin-top:6px; font-size:0.75rem; color:var(--text-dim); display:flex; flex-wrap:wrap; gap:4px; align-items:center;}
+.an-fpull{background:var(--panel); border:1px solid var(--line); color:var(--text-dim); border-radius:4px; padding:1px 7px; font:inherit; font-size:0.72rem; cursor:pointer;}
+.an-fpull:hover{border-color:var(--gold); color:var(--text);}
+.an-fgood{margin-top:10px; font-size:0.8rem; color:#91c875;}
 .an-cybtns{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
 .an-cybtn{background:var(--gold); color:#1a1408; border:none; border-radius:5px; padding:4px 10px; font:inherit; font-size:0.78rem; font-weight:600; cursor:pointer;}
 .an-cybtn:hover{background:var(--gold-bright);}
@@ -2072,6 +2085,137 @@ function anCyHtml(d){
     </tbody></table>`;
 }
 
+// ---- Fiche joueur : « Tes 3 points à travailler » ----
+// Conseils écrits par les officiers pour un sort précis (prioritaires sur les conseils automatiques).
+// Exemple : 'Mass Insect Swarm': 'Sors de la nuée dès qu\'elle apparaît, elle suit la cible.',
+const AN_TIPS = {
+};
+const AN_DEF_BY_CLASS = {
+  WARRIOR: 'Mur protecteur ou Dernier rempart', PALADIN: 'Bouclier divin ou Protection divine', MAGE: 'Bloc de glace',
+  ROGUE: 'Évasion ou Disparition', HUNTER: 'Feindre la mort', DRUID: 'Écorce (Régénération frénétique en ours)', PRIEST: 'Prière du désespoir',
+};
+// Coups de mêlée (auto-attaque + techniques de corps-à-corps) : regroupés par ennemi
+const anIsMelee = ab => /^(melee|mêlée|attack|attaque|auto attack|maul|mutiler|swipe|balayage|cleave|enchaînement|heroic strike|frappe héroïque|mortal strike|frappe mortelle|shred|lambeau|mangle|strike|frappe)$/i.test(String(ab || '').trim());
+const anDefHint = cls => (AN_DEF_BY_CLASS[cls] ? AN_DEF_BY_CLASS[cls] + ', ' : '') + 'une pierre de soins ou une potion de soins';
+
+function anFocusPoints(p, r){
+  const pts = [], good = [];
+  const pres = p.pres || r.ids || [];
+  const fights = (r.fights || []).filter(f => pres.includes(f.id));
+  const allDeaths = r.deaths || [];
+  const myDeaths = allDeaths.filter(x => x.who === p.name);
+  const fightName = id => { const f = fights.find(x => x.id === id) || (r.fights || []).find(x => x.id === id); return f ? `${f.name} #${f.tryNum}` : 'pull'; };
+  const pullLinks = ids => { const u = [...new Set(ids)]; return u.slice(0, 4).map(id => `<button type="button" class="an-fpull" onclick="event.stopPropagation();anSetPull(${id})">${escapeHtml(fightName(id))}</button>`).join('') + (u.length > 4 ? `<small>+${u.length - 4}</small>` : ''); };
+  const isTank = p.role === 'tank';
+
+  // 1. Même cause de mort plusieurs fois
+  const byCause = new Map();
+  myDeaths.forEach(x => {
+    const melee = anIsMelee(x.ab);
+    const k = melee ? 'MELEE|' + (x.src || '') : (x.ab || 'Cause inconnue') + '|' + (x.src || '');
+    const c = byCause.get(k) || { ab: melee ? 'coups de mêlée' : (x.ab || 'Cause inconnue'), melee, src: x.src, icon: melee ? '' : x.icon, list: [] };
+    c.list.push(x); byCause.set(k, c);
+  });
+  [...byCause.values()].filter(c => c.list.length >= 2).forEach(c => {
+    const victims = new Set(allDeaths.filter(x => c.melee ? anIsMelee(x.ab) && x.src === c.src : x.ab === c.ab).map(x => x.who)).size;
+    const src = c.src ? escapeHtml(c.src) : 'l\'ennemi';
+    let why, tip;
+    if(!c.melee && AN_TIPS[c.ab]) tip = escapeHtml(AN_TIPS[c.ab]);
+    if(c.melee && !isTank){
+      why = `${src} te frappe au corps-à-corps : il n'était plus tenu par un tank.`;
+      tip = tip || `Éloigne-toi de lui, préviens les tanks sur le vocal (« ${src} est sur moi ») et lance ${anDefHint(p.cls)} en attendant le taunt.`;
+    }else if(c.melee){
+      why = `Tu meurs sous les coups de ${src} : les dégâts arrivent plus vite que les soins.`;
+      tip = tip || `Lance ${anDefHint(p.cls)} <b>avant</b> les gros pics, pas après. Reste dans la ligne de vue des soigneurs et annonce quand ta vie chute.`;
+    }else if(victims >= 3){
+      why = `Ce sort a tué ${victims} joueurs du raid : c'est une mécanique à éviter, pas des dégâts « normaux ».`;
+      tip = tip || `Ouvre un de ces pulls dans la chronologie, repère quand ${escapeHtml(c.ab)} arrive et bouge dès qu'il est lancé (ou interromps/dispel s'il le permet).`;
+    }else{
+      why = `Ça ne touche presque que toi : regarde ce qui précède ta mort (placement, aggro, défensif oublié).`;
+      tip = tip || `Ouvre un de ces pulls dans la chronologie et regarde les 10 secondes avant ta mort.`;
+    }
+    pts.push({ w: 100 + c.list.length * 10, ic: '💀', title: c.melee ? `Tué ${c.list.length} fois au corps-à-corps par ${escapeHtml(c.src || 'un ennemi')}` : `Mort ${c.list.length} fois de ${anAbIcon(c.icon)}${escapeHtml(c.ab)}${c.src ? ` <small class="an-dim">(${escapeHtml(c.src)})</small>` : ''}`, why, tip, links: pullLinks(c.list.map(x => x.f)) });
+  });
+
+  // 2. Premier mort d'un wipe
+  const firsts = fights.filter(f => !f.kill).filter(f => { const d = allDeaths.filter(x => x.f === f.id).sort((a, b) => a.t - b.t)[0]; return d && d.who === p.name; });
+  if(firsts.length){
+    pts.push({ w: 70 + firsts.length * 12, ic: '⚠️', title: `Premier mort sur ${firsts.length} wipe${firsts.length > 1 ? 's' : ''}`,
+      why: isTank || p.role === 'heal' ? `Quand un ${isTank ? 'tank' : 'soigneur'} tombe en premier, le reste du raid suit souvent : ta survie compte double.` : `Le raid joue ensuite à un de moins ; tomber le premier, c'est souvent la première erreur du pull.`,
+      tip: `Priorité n°1 : rester en vie. Mieux vaut perdre un peu de ${p.role === 'heal' ? 'soins' : 'DPS'} pour bouger ou se protéger que mourir.`,
+      links: pullLinks(firsts.map(f => f.id)) });
+  }
+
+  // 3. Morts sans défensif
+  const naked = myDeaths.filter(d => !(r.cds || []).some(c => c.who === p.name && c.f === d.f && c.k === 'def' && c.t <= d.t && c.t >= d.t - 15000));
+  if(naked.length >= 2){
+    pts.push({ w: 60 + naked.length * 5, ic: '🛡️', title: `${naked.length} morts sans défensif`,
+      why: `Dans les 15 secondes avant ces morts, aucun défensif ni pierre de soins n'a été utilisé.`,
+      tip: `Garde ${anDefHint(p.cls)} pour le moment où ta vie passe sous 30 %. Une pierre de soins utilisée vaut mieux qu'une pierre gardée dans le sac.`,
+      links: pullLinks(naked.map(x => x.f)) });
+  }
+
+  // 4. Consommables
+  if(p.flask != null){
+    const miss = [];
+    if(p.flask < 0.9 && p.elixir < 0.9) miss.push(p.flask === 0 && !p.elixir ? 'ni flacon ni élixir' : `flacon ${Math.round(p.flask * 100)} %, élixirs ${Math.round((p.elixir || 0) * 100)} %`);
+    else if(p.flask < 0.9 && p.flask > 0) miss.push(`flacon sur ${Math.round(p.flask * 100)} % des pulls seulement`);
+    if(p.food != null && p.food < 0.9) miss.push(`nourriture ${Math.round(p.food * 100)} %`);
+    if(miss.length){
+      const sev = (1 - Math.max(p.flask, p.elixir || 0)) + (1 - (p.food ?? 1)) * 0.5;
+      pts.push({ w: 40 + sev * 50, ic: '🧪', title: 'Consommables incomplets', why: miss.join(' · ') + '.',
+        tip: `Avant chaque pull : flacon (ou deux élixirs, un de bataille + un de gardien) et nourriture « Bien nourri ». C'est le gain le plus facile de la soirée, et il dure souvent plusieurs pulls.` });
+    }else if(p.flask >= 0.95 && (p.food ?? 1) >= 0.95) good.push('Consommables au top');
+  }
+
+  // 5. Enchantements
+  const missE = p.missing || [];
+  if(missE.length) pts.push({ w: 30 + missE.length * 8, ic: '✨', title: `${missE.length} pièce${missE.length > 1 ? 's' : ''} sans enchantement`,
+    why: missE.map(m => escapeHtml(m.slot)).join(', ') + ` : la plupart du raid les enchante.`,
+    tip: `Demande à un enchanteur de la guilde (onglet Métiers → « Qui peut me le craft ? »).` });
+  else if(p.enchSlots) good.push('Tout est enchanté');
+
+  // 6. Cooldowns offensifs
+  const cd = anCdStats(p, r);
+  if(p.role !== 'tank' && cd.offP >= 3){
+    const ratio = cd.offU / cd.offP;
+    if(ratio < 0.6){
+      const worst = cd.rows.filter(x => x.kind === 'off' && x.poss >= 2 && x.u / x.poss < 0.6).slice(0, 2).map(x => `${escapeHtml(x.s)} ${x.u}/${x.poss}`);
+      pts.push({ w: 45 + (0.6 - ratio) * 60, ic: '⏱️', title: `Cooldowns offensifs : ${cd.offU}/${cd.offP}`,
+        why: `Tu les lances moins d'une fois sur deux quand ils sont disponibles${worst.length ? ' (' + worst.join(', ') + ')' : ''}.`,
+        tip: `Lance-les dès le début du pull, puis à chaque fois qu'ils reviennent. Un cooldown gardé « pour plus tard » est souvent perdu.` });
+    }else if(ratio >= 0.8) good.push('Cooldowns bien utilisés');
+  }
+
+  // 7. Activité (DPS)
+  if(p.role === 'dps' && p.act != null && p.act < 0.85 && myDeaths.length <= 1){
+    pts.push({ w: 35 + (0.85 - p.act) * 100, ic: '🔁', title: `Actif ${Math.round(p.act * 100)} % du combat`,
+      why: `Il y a beaucoup de moments où tu ne lances rien (déplacements, attente, hésitation).`,
+      tip: `Garde toujours un sort en cours ou en file. En mouvement, utilise tes sorts instantanés plutôt que de ne rien faire.` });
+  }
+
+  // 8. Potions
+  if(fights.filter(f => f.enc).length >= 3 && !p.potions && p.role !== 'tank')
+    pts.push({ w: 20, ic: '⚗️', title: 'Aucune potion utilisée', why: `Sur ${fights.length} pulls de boss, pas une potion.`, tip: `Une potion (mana, soins ou de dégâts) pendant le boss, c'est gratuit : elle a sa propre recharge.` });
+
+  if(!myDeaths.length && fights.length) good.unshift('Aucune mort');
+  if(p.parseAvg != null && p.parseAvg >= 75) good.push(`Parse moyen ${p.parseAvg}`);
+  return { pts: pts.sort((a, b) => b.w - a.w).slice(0, 3), good };
+}
+
+function anFocusHtml(p, r){
+  const { pts, good } = anFocusPoints(p, r);
+  return `<div class="an-box an-focus"><h5>Tes 3 points à travailler <em>${pts.length ? '' : 'rien à signaler'}</em></h5>
+    ${pts.length ? `<ol class="an-flist">${pts.map((x, i) => `<li><span class="an-fnum">${i + 1}</span><div>
+      <b class="an-ftitle">${x.ic} ${x.title}</b>
+      <p>${x.why}</p>
+      <p class="an-ftip">👉 ${x.tip}</p>
+      ${x.links ? `<div class="an-flinks">Voir : ${x.links}</div>` : ''}</div></li>`).join('')}</ol>`
+      : '<p>Rien qui ressorte sur cette sélection. Continue comme ça !</p>'}
+    ${good.length ? `<p class="an-fgood">💪 Ce qui va bien : ${good.map(escapeHtml).join(' · ')}</p>` : ''}
+  </div>`;
+}
+
 function anPlayersHtml(players, r){
   const sortVal = (p, k) => k === 'dpshps' ? (p.role === 'heal' ? p.hps : p.dps) : k === 'ench' ? -(p.missing || []).length : p[k];
   const rows = players.slice().sort((a, b) => {
@@ -2091,6 +2235,7 @@ function anPlayersHtml(players, r){
     const kills = (r.fights || []).filter(f => f.kill && (p.pres || r.ids || []).includes(f.id));
     const fightName = id => { const f = (r.fights || []).find(x => x.id === id); return f ? `${f.name} #${f.tryNum}` : ''; };
     const detail = open ? `<tr class="an-detail"><td colspan="20"><div class="an-boxes">
+      ${anFocusHtml(p, r)}
       <div class="an-box"><h5>Équipement <em>${miss.length ? miss.length + ' à enchanter' : ''}</em></h5>
         ${miss.length ? `<ul class="an-gear">${miss.map(m => `<li><a href="${anItemUrl(m.id)}" target="_blank" rel="noopener" style="color:${QUALITY[m.q] || 'var(--text)'}">${escapeHtml(m.slot)}${m.ilvl ? ' · iLvl ' + m.ilvl : ''}</a><span>sans enchantement · ${escapeHtml(m.others)} joueurs l'enchantent ici</span></li>`).join('')}</ul>`
           : `<p class="an-dim">${p.enchSlots ? 'Tout est enchanté.' : 'Équipement non lu dans ce log.'}</p>`}</div>
